@@ -24,12 +24,12 @@ func (e mainEnv) sharedRecordCreate(w http.ResponseWriter, r *http.Request, ps h
 	}
 	postData, err := utils.GetJSONPostMap(r)
 	if err != nil {
-		ReturnError(w, r, "failed to decode request body", 405, err, event)
+		ReturnError(w, r, "Failed to decode the request body", 405, err, event)
 		return
 	}
 	fields := utils.GetStringValue(postData["fields"])
 	if _, ok := postData["session"]; ok {
-		ReturnError(w, r, "session shares are not supported", 403, nil, event)
+		ReturnError(w, r, "Session shares are not supported", 403, nil, event)
 		return
 	}
 	partner := utils.GetStringValue(postData["partner"])
@@ -37,7 +37,7 @@ func (e mainEnv) sharedRecordCreate(w http.ResponseWriter, r *http.Request, ps h
 	if len(appName) > 0 {
 		appName = strings.ToLower(appName)
 		if utils.CheckValidApp(appName) == false {
-			ReturnError(w, r, "unknown app name", 405, nil, event)
+			ReturnError(w, r, "The app name was not found", 405, nil, event)
 			return
 		}
 	}
@@ -79,7 +79,7 @@ func (e mainEnv) sharedRecordGet(w http.ResponseWriter, r *http.Request, ps http
 			if len(recordInfo.token) > 0 {
 				userBSON, err := e.db.lookupUserRecord(recordInfo.token)
 				if err != nil {
-					ReturnError(w, r, "internal error", 405, err, event)
+					ReturnError(w, r, "Internal error", 405, err, event)
 					return
 				}
 				resultJSON, err = e.db.getUserApp(recordInfo.token, userBSON, recordInfo.appName, e.conf)
@@ -88,11 +88,11 @@ func (e mainEnv) sharedRecordGet(w http.ResponseWriter, r *http.Request, ps http
 			resultJSON, err = e.db.getUserJSON(recordInfo.token)
 		}
 		if err != nil {
-			ReturnError(w, r, "internal error", 405, err, event)
+			ReturnError(w, r, "Internal error", 405, err, event)
 			return
 		}
 		if resultJSON == nil {
-			ReturnError(w, r, "not found", 405, err, event)
+			ReturnError(w, r, "The shared record was not found", 405, err, event)
 			return
 		}
 		//log.Printf("Full json: %s\n", resultJSON)

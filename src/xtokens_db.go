@@ -75,7 +75,7 @@ func (dbobj dbcon) genUserLoginXtoken(userTOKEN string) (string, string, error) 
 func (dbobj dbcon) checkUserAuthXToken(xtokenUUID string) (tokenAuthResult, error) {
 	result := tokenAuthResult{}
 	if xtokenUUID != "DEMO" && utils.CheckValidUUID(xtokenUUID) == false {
-		return result, errors.New("failed to authenticate")
+		return result, errors.New("Failed to authenticate")
 	}
 	xtokenHashed := utils.HashString(dbobj.salt, xtokenUUID)
 	if len(rootXTOKEN) > 0 && rootXTOKEN == xtokenHashed {
@@ -86,7 +86,7 @@ func (dbobj dbcon) checkUserAuthXToken(xtokenUUID string) (tokenAuthResult, erro
 	}
 	record, err := dbobj.store.GetRecord(storage.TblName.Xtokens, "xtoken", xtokenHashed)
 	if record == nil || err != nil {
-		return result, errors.New("failed to authenticate")
+		return result, errors.New("Failed to authenticate")
 	}
 	tokenType := record["type"].(string)
 	//log.Printf("xtoken type: %s\n", tokenType)
@@ -101,7 +101,7 @@ func (dbobj dbcon) checkUserAuthXToken(xtokenUUID string) (tokenAuthResult, erro
 	// tokenType = temp
 	now := int32(time.Now().Unix())
 	if now > record["endtime"].(int32) {
-		return result, errors.New("xtoken expired")
+		return result, errors.New("The shared record has expired")
 	}
 	result.token = record["token"].(string)
 	result.ttype = tokenType

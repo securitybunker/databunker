@@ -25,60 +25,60 @@ func (e mainEnv) userCreate(w http.ResponseWriter, r *http.Request, ps httproute
 	}
 	userJSON, err := utils.GetUserJSONStruct(r, e.conf.Sms.DefaultCountry)
 	if err != nil {
-		ReturnError(w, r, "failed to decode request body", 405, err, event)
+		ReturnError(w, r, "Failed to decode the request body", 405, err, event)
 		return
 	}
 	if len(userJSON.JsonData) == 0 {
-		ReturnError(w, r, "empty request body", 405, nil, event)
+		ReturnError(w, r, "The request body is empty", 405, nil, event)
 		return
 	}
 	err = validateUserRecord(userJSON.JsonData)
 	if err != nil {
-		ReturnError(w, r, "user schema error: "+err.Error(), 405, err, event)
+		ReturnError(w, r, "Failed to validate user schema: "+err.Error(), 405, err, event)
 		return
 	}
 	// make sure that login, email and phone are unique
 	if len(userJSON.LoginIdx) > 0 {
 		otherUserBson, err := e.db.lookupUserRecordByIndex("login", userJSON.LoginIdx, e.conf)
 		if err != nil {
-			ReturnError(w, r, "internal error", 405, err, event)
+			ReturnError(w, r, "Internal error", 405, err, event)
 			return
 		}
 		if otherUserBson != nil {
-			ReturnError(w, r, "duplicate index: login", 405, nil, event)
+			ReturnError(w, r, "Duplicate index: login", 405, nil, event)
 			return
 		}
 	}
 	if len(userJSON.EmailIdx) > 0 {
 		otherUserBson, err := e.db.lookupUserRecordByIndex("email", userJSON.EmailIdx, e.conf)
 		if err != nil {
-			ReturnError(w, r, "internal error", 405, err, event)
+			ReturnError(w, r, "Internal error", 405, err, event)
 			return
 		}
 		if otherUserBson != nil {
-			ReturnError(w, r, "duplicate index: email", 405, nil, event)
+			ReturnError(w, r, "Duplicate index: email", 405, nil, event)
 			return
 		}
 	}
 	if len(userJSON.PhoneIdx) > 0 {
 		otherUserBson, err := e.db.lookupUserRecordByIndex("phone", userJSON.PhoneIdx, e.conf)
 		if err != nil {
-			ReturnError(w, r, "internal error", 405, err, event)
+			ReturnError(w, r, "Internal error", 405, err, event)
 			return
 		}
 		if otherUserBson != nil {
-			ReturnError(w, r, "duplicate index: phone", 405, nil, event)
+			ReturnError(w, r, "Duplicate index: phone", 405, nil, event)
 			return
 		}
 	}
 	if len(userJSON.CustomIdx) > 0 {
 		otherUserBson, err := e.db.lookupUserRecordByIndex("custom", userJSON.CustomIdx, e.conf)
 		if err != nil {
-			ReturnError(w, r, "internal error", 405, err, event)
+			ReturnError(w, r, "Internal error", 405, err, event)
 			return
 		}
 		if otherUserBson != nil {
-			ReturnError(w, r, "duplicate index: custom", 405, nil, event)
+			ReturnError(w, r, "Duplicate index: custom", 405, nil, event)
 			return
 		}
 	}
@@ -86,13 +86,13 @@ func (e mainEnv) userCreate(w http.ResponseWriter, r *http.Request, ps httproute
 		len(userJSON.EmailIdx) == 0 &&
 		len(userJSON.PhoneIdx) == 0 &&
 		len(userJSON.CustomIdx) == 0 {
-		ReturnError(w, r, "failed to create user, all user lookup fields are missing", 405, err, event)
+		ReturnError(w, r, "Failed to create the user: all user lookup fields are missing", 405, err, event)
 		return
 	}
 
 	userTOKEN, err := e.db.createUserRecord(userJSON, event)
 	if err != nil {
-		ReturnError(w, r, "internal error", 405, err, event)
+		ReturnError(w, r, "Internal error", 405, err, event)
 		return
 	}
 	encPhoneIdx := ""
@@ -137,7 +137,7 @@ func (e mainEnv) userGet(w http.ResponseWriter, r *http.Request, ps httprouter.P
 		resultJSON = []byte("{}")
 	}
 	// if resultJSON == nil {
-	// 	ReturnError(w, r, "record not found", 405, nil, event)
+	// 	ReturnError(w, r, "The user record was not found", 405, nil, event)
 	// 	return
 	// }
 	finalJSON := fmt.Sprintf(`{"status":"ok","token":"%s","data":%s}`, userTOKEN, resultJSON)
@@ -160,17 +160,17 @@ func (e mainEnv) userChange(w http.ResponseWriter, r *http.Request, ps httproute
 	}
 	userJSON, _ := e.db.userProfileDecrypt(userBSON)
 	if userJSON == nil {
-		ReturnError(w, r, "user record not found", 405, nil, event)
+		ReturnError(w, r, "The user record was not found", 405, nil, event)
 		return
 	}
 
 	postData, err := utils.GetJSONPostData(r)
 	if err != nil {
-		ReturnError(w, r, "failed to decode request body", 405, err, event)
+		ReturnError(w, r, "Failed to decode the request body", 405, err, event)
 		return
 	}
 	if postData == nil {
-		ReturnError(w, r, "empty request body", 405, nil, event)
+		ReturnError(w, r, "The request body is empty", 405, nil, event)
 		return
 	}
 
@@ -182,7 +182,7 @@ func (e mainEnv) userChange(w http.ResponseWriter, r *http.Request, ps httproute
 	if UserSchemaEnabled() {
 		adminRecordChanged, err = e.db.validateUserRecordChange(userJSON, postData, userTOKEN, authResult)
 		if err != nil {
-			ReturnError(w, r, "schema validation error: "+err.Error(), 405, err, event)
+			ReturnError(w, r, "Failed to validate user schema: "+err.Error(), 405, err, event)
 			return
 		}
 	}
@@ -191,7 +191,7 @@ func (e mainEnv) userChange(w http.ResponseWriter, r *http.Request, ps httproute
 		if e.conf.SelfService.UserRecordChange == false || adminRecordChanged == true {
 			rtoken, rstatus, err := e.db.saveUserRequest("change-profile", userTOKEN, userBSON, "", "", postData, e.conf)
 			if err != nil {
-				ReturnError(w, r, "internal error", 405, err, event)
+				ReturnError(w, r, "Internal error", 405, err, event)
 				return
 			}
 			w.Header().Set("Content-Type", "application/json; charset=utf-8")
@@ -202,11 +202,11 @@ func (e mainEnv) userChange(w http.ResponseWriter, r *http.Request, ps httproute
 	}
 	oldJSON, newJSON, lookupErr, err := e.db.updateUserRecord(postData, userTOKEN, userBSON, event, e.conf)
 	if lookupErr {
-		ReturnError(w, r, "record not found", 405, errors.New("record not found"), event)
+		ReturnError(w, r, "The user record was not found", 405, errors.New("record not found"), event)
 		return
 	}
 	if err != nil {
-		ReturnError(w, r, "error updating user", 405, err, event)
+		ReturnError(w, r, "Failed to update the user", 405, err, event)
 		return
 	}
 	utils.ReturnUUID(w, userTOKEN)
@@ -244,7 +244,7 @@ func (e mainEnv) userDelete(w http.ResponseWriter, r *http.Request, ps httproute
 			fmt.Fprintf(w, `{"status":"ok","result":"done"}`)
 			return
 		}
-		ReturnError(w, r, "record not found", 405, nil, event)
+		ReturnError(w, r, "The user record was not found", 405, nil, event)
 		return
 	}
 
@@ -253,7 +253,7 @@ func (e mainEnv) userDelete(w http.ResponseWriter, r *http.Request, ps httproute
 		if e.conf.SelfService.ForgetMe == false {
 			rtoken, rstatus, err := e.db.saveUserRequest("forget-me", userTOKEN, userBSON, "", "", nil, e.conf)
 			if err != nil {
-				ReturnError(w, r, "internal error", 405, err, event)
+				ReturnError(w, r, "Internal error", 405, err, event)
 				return
 			}
 			w.Header().Set("Content-Type", "application/json; charset=utf-8")
@@ -265,7 +265,7 @@ func (e mainEnv) userDelete(w http.ResponseWriter, r *http.Request, ps httproute
 	// decrypt user!
 	userJSON, err := e.db.userProfileDecrypt(userBSON)
 	if err != nil {
-		ReturnError(w, r, "internal error", 405, err, event)
+		ReturnError(w, r, "Internal error", 405, err, event)
 		return
 	}
 	if userJSON == nil {
@@ -279,7 +279,7 @@ func (e mainEnv) userDelete(w http.ResponseWriter, r *http.Request, ps httproute
 	//fmt.Printf("deleting user %s\n", userTOKEN)
 	_, err = e.db.deleteUserRecord(userJSON, userTOKEN, e.conf)
 	if err != nil {
-		ReturnError(w, r, "internal error", 405, err, event)
+		ReturnError(w, r, "Internal error", 405, err, event)
 		return
 	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
@@ -305,12 +305,12 @@ func (e mainEnv) userPrelogin(w http.ResponseWriter, r *http.Request, ps httprou
 		return
 	}
 	if mode != "phone" && mode != "email" {
-		ReturnError(w, r, "bad mode", 405, nil, event)
+		ReturnError(w, r, "Bad mode", 405, nil, event)
 		return
 	}
 	userBson, err := e.db.lookupUserRecordByIndex(mode, identity, e.conf)
 	if err != nil {
-		ReturnError(w, r, "internal error", 405, err, event)
+		ReturnError(w, r, "Internal error", 405, err, event)
 		return
 	}
 	if userBson != nil {
@@ -359,13 +359,13 @@ func (e mainEnv) userLogin(w http.ResponseWriter, r *http.Request, ps httprouter
 	defer func() { SaveAuditEvent(event, e.db, e.conf) }()
 
 	if mode != "phone" && mode != "email" {
-		ReturnError(w, r, "bad mode", 405, nil, event)
+		ReturnError(w, r, "Bad mode", 405, nil, event)
 		return
 	}
 
 	userBson, err := e.db.lookupUserRecordByIndex(mode, identity, e.conf)
 	if userBson == nil || err != nil {
-		ReturnError(w, r, "internal error", 405, err, event)
+		ReturnError(w, r, "Internal error", 405, err, event)
 		return
 	}
 
@@ -375,29 +375,29 @@ func (e mainEnv) userLogin(w http.ResponseWriter, r *http.Request, ps httprouter
 	// absent (user never called prelogin), reject: otherwise an unset code
 	// would default to 0 and match a submitted "0", bypassing authentication.
 	if _, ok := userBson["tempcode"]; !ok {
-		ReturnError(w, r, "internal error", 405, nil, event)
+		ReturnError(w, r, "Internal error", 405, nil, event)
 		return
 	}
 	// Count the attempt before comparing, then re-read so the count is current.
 	if err = e.db.countLoginAttempt(userTOKEN); err != nil {
-		ReturnError(w, r, "internal error", 405, err, event)
+		ReturnError(w, r, "Internal error", 405, err, event)
 		return
 	}
 	userBson, err = e.db.store.GetRecord(storage.TblName.Users, "token", userTOKEN)
 	if userBson == nil || err != nil {
-		ReturnError(w, r, "internal error", 405, err, event)
+		ReturnError(w, r, "Internal error", 405, err, event)
 		return
 	}
 	tmpCode, _ := userBson["tempcode"].(int32)
 	attempts, _ := userBson["tempcodeattempts"].(int32)
 	// Keep the exhausted code until it expires so prelogin can't hand out a fresh counter.
 	if attempts > maxLoginAttempts {
-		ReturnError(w, r, "internal error", 405, nil, event)
+		ReturnError(w, r, "Internal error", 405, nil, event)
 		return
 	}
 	// A real code is never 0 (RandNum(6) is 100000-999999); reject it outright.
 	if tmp == 0 || tmp != tmpCode {
-		ReturnError(w, r, "internal error", 405, nil, event)
+		ReturnError(w, r, "Internal error", 405, nil, event)
 		return
 	}
 	// Enforce the code expiration set by generateTempLoginCode (now + 60s).
@@ -406,7 +406,7 @@ func (e mainEnv) userLogin(w http.ResponseWriter, r *http.Request, ps httprouter
 		tempcodeexp = v.(int32)
 	}
 	if tempcodeexp == 0 || int32(time.Now().Unix()) > tempcodeexp {
-		ReturnError(w, r, "internal error", 405, nil, event)
+		ReturnError(w, r, "Internal error", 405, nil, event)
 		return
 	}
 	// user entered correct key; codes are single-use
@@ -415,7 +415,7 @@ func (e mainEnv) userLogin(w http.ResponseWriter, r *http.Request, ps httprouter
 	xtoken, hashedToken, err := e.db.genUserLoginXtoken(userTOKEN)
 	//fmt.Printf("generate user access token: %s\n", xtoken)
 	if err != nil {
-		ReturnError(w, r, "internal error", 405, err, event)
+		ReturnError(w, r, "Internal error", 405, err, event)
 		return
 	}
 	event.Msg = "generated: " + hashedToken

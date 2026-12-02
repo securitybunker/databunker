@@ -52,13 +52,13 @@ func (dbobj dbcon) getSession(sessionUUID string) (int32, []byte, string, error)
 		return 0, nil, "", err
 	}
 	if record == nil {
-		return 0, nil, "", errors.New("not found")
+		return 0, nil, "", errors.New("The session was not found")
 	}
 	// check expiration
 	now := int32(time.Now().Unix())
 	// fmt.Printf("getSession checking now: %d exp %d\n", now, record["endtime"].(int32))
 	if now > record["endtime"].(int32) {
-		return 0, nil, "", errors.New("session expired")
+		return 0, nil, "", errors.New("The session has expired")
 	}
 	when := record["when"].(int32)
 	userTOKEN := utils.GetUuidString(record["token"])
