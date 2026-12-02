@@ -304,7 +304,7 @@ func (e mainEnv) setupRouter() *httprouter.Router {
 		data, err := box.Find(fname)
 		if err != nil {
 			w.WriteHeader(http.StatusNotFound)
-			w.Write([]byte("url not found"))
+			w.Write([]byte("The URL was not found"))
 		} else {
 			if strings.HasSuffix(r.URL.Path, ".css") {
 				w.Header().Set("Content-Type", "text/css")
@@ -336,7 +336,7 @@ func (e mainEnv) setupRouter() *httprouter.Router {
 	router.NotFound = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.WriteHeader(http.StatusNotFound)
-		w.Write([]byte(`{"status":"error", "message":"endpoint is missing"}`))
+		w.Write([]byte(`{"status":"error", "message":"The endpoint is missing"}`))
 	})
 	router.GlobalOPTIONS = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		//if r.Header.Get("Access-Control-Request-Method") != "" {
@@ -386,8 +386,8 @@ func (e mainEnv) getUserToken(w http.ResponseWriter, r *http.Request, mode strin
 	var userBSON map[string]interface{}
 	var err error
 	if utils.ValidateMode(mode) == false {
-		ReturnError(w, r, "bad mode", 405, nil, event)
-		return "", userBSON, errors.New("bad mode")
+		ReturnError(w, r, "Bad mode", 405, nil, event)
+		return "", userBSON, errors.New("Bad mode")
 	}
 	if mode == "token" {
 		if EnforceUUID(w, identity, event) == false {
@@ -398,7 +398,7 @@ func (e mainEnv) getUserToken(w http.ResponseWriter, r *http.Request, mode strin
 		userBSON, err = e.db.lookupUserRecordByIndex(mode, identity, e.conf)
 	}
 	if err != nil {
-		ReturnError(w, r, "internal error", 405, nil, event)
+		ReturnError(w, r, "Internal error", 405, nil, event)
 		return "", userBSON, err
 	}
 	userToken := utils.GetUuidString(userBSON["token"])
@@ -420,7 +420,7 @@ func (e mainEnv) getUserToken(w http.ResponseWriter, r *http.Request, mode strin
 	}
 	// not found
 	if strictCheck == true {
-		ReturnError(w, r, "not found", 405, nil, event)
+		ReturnError(w, r, "The user record was not found", 405, nil, event)
 		return "", userBSON, errors.New("not found")
 	}
 	// make sure to check if user is admin

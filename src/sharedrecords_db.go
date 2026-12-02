@@ -13,12 +13,12 @@ import (
 
 func (dbobj dbcon) saveSharedRecord(userTOKEN string, fields string, endtime int32, appName string, partner string, conf Config) (string, error) {
 	if utils.CheckValidUUID(userTOKEN) == false {
-		return "", errors.New("bad uuid")
+		return "", errors.New("Bad UUID")
 	}
 	if len(appName) > 0 {
 		apps, _ := dbobj.listAllApps(conf)
 		if strings.Contains(string(apps), appName) == false {
-			return "", errors.New("app not found")
+			return "", errors.New("The app name was not found")
 		}
 	}
 	recordUUID, err := uuid.GenerateUUID()
@@ -50,17 +50,17 @@ func (dbobj dbcon) saveSharedRecord(userTOKEN string, fields string, endtime int
 func (dbobj dbcon) getSharedRecord(recordUUID string) (checkRecordResult, error) {
 	var result checkRecordResult
 	//if utils.CheckValidUUID(recordUUID) == false {
-	//	return result, errors.New("failed to authenticate")
+	//	return result, errors.New("Failed to authenticate")
 	//}
 	record, err := dbobj.store.GetRecord(storage.TblName.Sharedrecords, "record", recordUUID)
 	if record == nil || err != nil {
-		return result, errors.New("failed to authenticate")
+		return result, errors.New("Failed to authenticate")
 	}
 	result.name = recordUUID
 	// tokenType = temp
 	now := int32(time.Now().Unix())
 	if now > record["endtime"].(int32) {
-		return result, errors.New("xtoken expired")
+		return result, errors.New("The shared record has expired")
 	}
 	result.token = utils.GetUuidString(record["token"])
 	if value, ok := record["fields"]; ok {
@@ -68,7 +68,7 @@ func (dbobj dbcon) getSharedRecord(recordUUID string) (checkRecordResult, error)
 	}
 	// session shares are no longer supported; old ones must not fall back to the profile
 	if len(utils.GetStringValue(record["session"])) > 0 {
-		return result, errors.New("session shares are not supported")
+		return result, errors.New("Session shares are not supported")
 	}
 	if value, ok := record["app"]; ok {
 		result.appName = value.(string)

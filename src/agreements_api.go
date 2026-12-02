@@ -33,21 +33,21 @@ func (e mainEnv) agreementAccept(w http.ResponseWriter, r *http.Request, ps http
 	}
 
 	if utils.CheckValidBrief(brief) == false {
-		ReturnError(w, r, "incorrect brief format", 405, nil, event)
+		ReturnError(w, r, "Incorrect brief format", 405, nil, event)
 		return
 	}
 	exists, err := e.db.checkLegalBasis(brief)
 	if err != nil {
-		ReturnError(w, r, "internal error", 405, err, event)
+		ReturnError(w, r, "Internal error", 405, err, event)
 		return
 	}
 	if exists == false {
-		ReturnError(w, r, "not found", 404, nil, event)
+		ReturnError(w, r, "The legal basis record was not found", 404, nil, event)
 		return
 	}
 	postData, err := utils.GetJSONPostMap(r)
 	if err != nil {
-		ReturnError(w, r, "failed to decode request body", 405, err, event)
+		ReturnError(w, r, "Failed to decode the request body", 405, err, event)
 		return
 	}
 	starttime := int32(0)
@@ -125,21 +125,21 @@ func (e mainEnv) agreementWithdraw(w http.ResponseWriter, r *http.Request, ps ht
 		return
 	}
 	if utils.CheckValidBrief(brief) == false {
-		ReturnError(w, r, "bad brief format", 405, nil, event)
+		ReturnError(w, r, "Bad brief format", 405, nil, event)
 		return
 	}
 	lbasis, err := e.db.getLegalBasis(brief)
 	if err != nil {
-		ReturnError(w, r, "internal error", 405, err, event)
+		ReturnError(w, r, "Internal error", 405, err, event)
 		return
 	}
 	if lbasis == nil {
-		ReturnError(w, r, "not  found", 405, nil, event)
+		ReturnError(w, r, "The legal basis record was not found", 405, nil, event)
 		return
 	}
 	postData, err := utils.GetJSONPostMap(r)
 	if err != nil {
-		ReturnError(w, r, "failed to decode request body", 405, err, event)
+		ReturnError(w, r, "Failed to decode the request body", 405, err, event)
 		return
 	}
 	lastmodifiedby := utils.GetStringValue(postData["lastmodifiedby"])
@@ -166,7 +166,7 @@ func (e mainEnv) agreementWithdraw(w http.ResponseWriter, r *http.Request, ps ht
 	if authResult == "login" && selfService == false {
 		rtoken, rstatus, err := e.db.saveUserRequest("agreement-withdraw", userTOKEN, userBSON, "", brief, nil, e.conf)
 		if err != nil {
-			ReturnError(w, r, "internal error", 405, err, event)
+			ReturnError(w, r, "Internal error", 405, err, event)
 			return
 		}
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
@@ -199,16 +199,16 @@ func (e mainEnv) agreementRevokeAll(w http.ResponseWriter, r *http.Request, ps h
 		return
 	}
 	if utils.CheckValidBrief(brief) == false {
-		ReturnError(w, r, "bad brief format", 405, nil, nil)
+		ReturnError(w, r, "Bad brief format", 405, nil, nil)
 		return
 	}
 	exists, err := e.db.checkLegalBasis(brief)
 	if err != nil {
-		ReturnError(w, r, "internal error", 405, nil, nil)
+		ReturnError(w, r, "Internal error", 405, nil, nil)
 		return
 	}
 	if exists == false {
-		ReturnError(w, r, "not found", 405, nil, nil)
+		ReturnError(w, r, "The legal basis record was not found", 405, nil, nil)
 		return
 	}
 	e.db.revokeLegalBasis(brief)
@@ -237,7 +237,7 @@ func (e mainEnv) agreementList(w http.ResponseWriter, r *http.Request, ps httpro
 	}
 
 	if err != nil {
-		ReturnError(w, r, "internal error", 405, err, event)
+		ReturnError(w, r, "Internal error", 405, err, event)
 		return
 	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
@@ -260,26 +260,26 @@ func (e mainEnv) agreementGet(w http.ResponseWriter, r *http.Request, ps httprou
 		return
 	}
 	if utils.CheckValidBrief(brief) == false {
-		ReturnError(w, r, "bad brief format", 405, nil, event)
+		ReturnError(w, r, "Bad brief format", 405, nil, event)
 		return
 	}
 	exists, err := e.db.checkLegalBasis(brief)
 	if err != nil {
-		ReturnError(w, r, "internal error", 405, err, event)
+		ReturnError(w, r, "Internal error", 405, err, event)
 		return
 	}
 	if exists == false {
-		ReturnError(w, r, "not found", 404, nil, event)
+		ReturnError(w, r, "The legal basis record was not found", 404, nil, event)
 		return
 	}
 
 	resultJSON, err := e.db.viewAgreementRecord(userTOKEN, brief)
 	if err != nil {
-		ReturnError(w, r, "internal error", 405, err, event)
+		ReturnError(w, r, "Internal error", 405, err, event)
 		return
 	}
 	if resultJSON == nil {
-		ReturnError(w, r, "not found", 405, err, event)
+		ReturnError(w, r, "The agreement record was not found", 405, err, event)
 		return
 	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
@@ -297,12 +297,12 @@ func (e mainEnv) consentUserRecord(w http.ResponseWriter, r *http.Request, ps ht
 	defer func() { SaveAuditEvent(event, e.db, e.conf) }()
 
 	if utils.ValidateMode(mode) == false {
-		ReturnError(w, r, "bad mode", 405, nil, event)
+		ReturnError(w, r, "Bad mode", 405, nil, event)
 		return
 	}
 	brief = utils.NormalizeBrief(brief)
 	if utils.CheckValidBrief(brief) == false {
-		ReturnError(w, r, "bad brief format", 405, nil, event)
+		ReturnError(w, r, "Bad brief format", 405, nil, event)
 		return
 	}
 	userTOKEN := identity
@@ -320,7 +320,7 @@ func (e mainEnv) consentUserRecord(w http.ResponseWriter, r *http.Request, ps ht
 		}
 	}
 	if userBson == nil {
-		ReturnError(w, r, "internal error", 405, nil, event)
+		ReturnError(w, r, "Internal error", 405, nil, event)
 		return
 	}
 	// make sure that user is logged in here, unless he wants to cancel emails
@@ -329,11 +329,11 @@ func (e mainEnv) consentUserRecord(w http.ResponseWriter, r *http.Request, ps ht
 	}
 	resultJSON, err := e.db.viewConsentRecord(userTOKEN, brief)
 	if err != nil {
-		ReturnError(w, r, "internal error", 405, err, event)
+		ReturnError(w, r, "Internal error", 405, err, event)
 		return
 	}
 	if resultJSON == nil {
-		ReturnError(w, r, "not found", 405, nil, event)
+		ReturnError(w, r, "The agreement record was not found", 405, nil, event)
 		return
 	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
@@ -362,7 +362,7 @@ func (e mainEnv) consentFilterRecords(w http.ResponseWriter, r *http.Request, ps
 	}
 	resultJSON, numRecords, err := e.db.filterConsentRecords(brief, offset, limit)
 	if err != nil {
-		ReturnError(w, r, "internal error", 405, err, event)
+		ReturnError(w, r, "Internal error", 405, err, event)
 		return
 	}
 	log.Printf("Total count of rows: %d\n", numRecords)

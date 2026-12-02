@@ -112,8 +112,8 @@ func TestAnonPage(t *testing.T) {
 		{"url": "/site/site.js", "pattern": "dateFormat"},
 		{"url": "/site/style.css", "pattern": "html"},
 		{"url": "/site/user-profile.html", "pattern": "profile"},
-		{"url": "/not-found-page.html", "pattern": "endpoint is missing"},
-		{"url": "/site/not-found-page.html", "pattern": "url not found"},
+		{"url": "/not-found-page.html", "pattern": "The endpoint is missing"},
+		{"url": "/site/not-found-page.html", "pattern": "The URL was not found"},
 	}
 	for _, value := range goodJsons {
 		url := "http://localhost:3000" + value["url"].(string)

@@ -30,7 +30,7 @@ var (
 func (e mainEnv) newCaptcha(w http.ResponseWriter, r *http.Request, ps httprouter.Params) {
 	code, err := generateCaptcha()
 	if err != nil {
-		ReturnError(w, r, "internal error", 500, err, nil)
+		ReturnError(w, r, "Internal error", 500, err, nil)
 		return
 	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
@@ -42,8 +42,8 @@ func (e mainEnv) newCaptcha(w http.ResponseWriter, r *http.Request, ps httproute
 func (e mainEnv) showCaptcha(w http.ResponseWriter, r *http.Request, ps httprouter.Params) {
 	code := ps.ByName("code")
 	if len(code) == 0 {
-		err := errors.New("Bad code")
-		ReturnError(w, r, "bad code", 405, err, nil)
+		err := errors.New("Bad captcha code")
+		ReturnError(w, r, "Bad captcha code", 405, err, nil)
 		return
 	}
 	s, err := decryptCaptcha(code)
@@ -110,7 +110,7 @@ func generateCaptcha() (string, error) {
 
 func decryptCaptcha(data string) (string, error) {
 	if len(data) > 128 {
-		return "", errors.New("Ciphertext too long")
+		return "", errors.New("The captcha value is too long")
 	}
 	ciphertext, err := hex.DecodeString(data)
 	if err != nil {
@@ -125,7 +125,7 @@ func decryptCaptcha(data string) (string, error) {
 		return "", err
 	}
 	if len(ciphertext) < aesgcm.NonceSize() {
-		return "", errors.New("Ciphertext too short")
+		return "", errors.New("The captcha value is too short")
 	}
 	nonce, ciphertext := ciphertext[:aesgcm.NonceSize()], ciphertext[aesgcm.NonceSize():]
 	plaintext, err := aesgcm.Open(nil, nonce, ciphertext, nil)
@@ -134,17 +134,17 @@ func decryptCaptcha(data string) (string, error) {
 	}
 	match := regexCaptcha.FindStringSubmatch(string(plaintext))
 	if len(match) != 3 {
-		return "", errors.New("Failed to parse captcha")
+		return "", errors.New("Failed to parse the captcha")
 	}
 	code := match[1]
 	t := utils.Atoi(match[2])
 	// check if time expired
 	now := int32(time.Now().Unix())
 	if now > (t + 120) {
-		return "", errors.New("Captcha expired")
+		return "", errors.New("The captcha has expired")
 	}
 	if t > now {
-		return "", errors.New("Captcha from the future")
+		return "", errors.New("The captcha value is from the future")
 	}
 	return code, nil
 }

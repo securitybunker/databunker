@@ -30,11 +30,11 @@ func (e mainEnv) sessionCreate(w http.ResponseWriter, r *http.Request, ps httpro
 	}
 	postData, err := utils.GetJSONPostMap(r)
 	if err != nil {
-		ReturnError(w, r, "failed to decode request body", 405, err, event)
+		ReturnError(w, r, "Failed to decode the request body", 405, err, event)
 		return
 	}
 	if len(postData) == 0 {
-		ReturnError(w, r, "empty body", 405, nil, event)
+		ReturnError(w, r, "The request body is empty", 405, nil, event)
 		return
 	}
 	expiration := utils.SetExpiration(e.conf.Policy.MaxSessionRetentionPeriod, postData["expiration"])
@@ -59,7 +59,7 @@ func (e mainEnv) sessionCreate(w http.ResponseWriter, r *http.Request, ps httpro
 		userBson, err = e.db.lookupUserRecord(userToken)
 	}
 	if err != nil {
-		ReturnError(w, r, "internal error", 405, err, event)
+		ReturnError(w, r, "Internal error", 405, err, event)
 		return
 	}
 	userTOKEN := ""
@@ -70,12 +70,12 @@ func (e mainEnv) sessionCreate(w http.ResponseWriter, r *http.Request, ps httpro
 	}
 	jsonData, err := json.Marshal(postData)
 	if err != nil {
-		ReturnError(w, r, "internal error", 405, err, event)
+		ReturnError(w, r, "Internal error", 405, err, event)
 		return
 	}
 	session, err = e.db.createSessionRecord(session, userTOKEN, expiration, jsonData)
 	if err != nil {
-		ReturnError(w, r, "internal error", 405, err, event)
+		ReturnError(w, r, "Internal error", 405, err, event)
 		return
 	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
@@ -113,11 +113,11 @@ func (e mainEnv) sessionNewOld(w http.ResponseWriter, r *http.Request, ps httpro
 	}
 	postData, err := utils.GetJSONPostMap(r)
 	if err != nil {
-		ReturnError(w, r, "failed to decode request body", 405, err, event)
+		ReturnError(w, r, "Failed to decode the request body", 405, err, event)
 		return
 	}
 	if len(postData) == 0 {
-		ReturnError(w, r, "empty body", 405, nil, event)
+		ReturnError(w, r, "The request body is empty", 405, nil, event)
 		return
 	}
 	expirationStr := utils.GetStringValue(postData["expiration"])
@@ -125,17 +125,17 @@ func (e mainEnv) sessionNewOld(w http.ResponseWriter, r *http.Request, ps httpro
 	log.Printf("Record expiration: %d", expiration)
 	jsonData, err := json.Marshal(postData)
 	if err != nil {
-		ReturnError(w, r, "internal error", 405, err, event)
+		ReturnError(w, r, "Internal error", 405, err, event)
 		return
 	}
 	sessionUUID, err := uuid.GenerateUUID()
 	if err != nil {
-		ReturnError(w, r, "internal error", 405, err, event)
+		ReturnError(w, r, "Internal error", 405, err, event)
 		return
 	}
 	sessionID, err := e.db.createSessionRecord(sessionUUID, userTOKEN, expiration, jsonData)
 	if err != nil {
-		ReturnError(w, r, "internal error", 405, err, event)
+		ReturnError(w, r, "Internal error", 405, err, event)
 		return
 	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
@@ -166,7 +166,7 @@ func (e mainEnv) sessionList(w http.ResponseWriter, r *http.Request, ps httprout
 	}
 	records, count, err := e.db.getUserSessionsByToken(userTOKEN, offset, limit)
 	if err != nil {
-		ReturnError(w, r, "internal error", 405, err, event)
+		ReturnError(w, r, "Internal error", 405, err, event)
 		return
 	}
 	data := strings.Join(records, ",")

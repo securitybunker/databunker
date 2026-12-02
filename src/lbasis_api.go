@@ -17,18 +17,18 @@ func (e mainEnv) legalBasisCreate(w http.ResponseWriter, r *http.Request, ps htt
 	}
 	brief = utils.NormalizeBrief(brief)
 	if utils.CheckValidBrief(brief) == false {
-		ReturnError(w, r, "bad brief format", 405, nil, nil)
+		ReturnError(w, r, "Bad brief format", 405, nil, nil)
 		return
 	}
 	postData, err := utils.GetJSONPostMap(r)
 	if err != nil {
-		ReturnError(w, r, "failed to decode request body", 405, err, nil)
+		ReturnError(w, r, "Failed to decode the request body", 405, err, nil)
 		return
 	}
 	newbrief := utils.GetStringValue(postData["brief"])
 	if len(newbrief) > 0 && newbrief != brief {
 		if utils.CheckValidBrief(newbrief) == false {
-			ReturnError(w, r, "bad brief format", 405, nil, nil)
+			ReturnError(w, r, "Bad brief format", 405, nil, nil)
 			return
 		}
 	}
@@ -87,7 +87,7 @@ func (e mainEnv) legalBasisDelete(w http.ResponseWriter, r *http.Request, ps htt
 	}
 	brief = utils.NormalizeBrief(brief)
 	if utils.CheckValidBrief(brief) == false {
-		ReturnError(w, r, "bad brief format", 405, nil, nil)
+		ReturnError(w, r, "Bad brief format", 405, nil, nil)
 		return
 	}
 	e.db.unlinkProcessingActivityBrief(brief)
@@ -103,7 +103,7 @@ func (e mainEnv) legalBasisListAll(w http.ResponseWriter, r *http.Request, ps ht
 	}
 	resultJSON, numRecords, err := e.db.getLegalBasisRecords()
 	if err != nil {
-		ReturnError(w, r, "internal error", 405, err, nil)
+		ReturnError(w, r, "Internal error", 405, err, nil)
 		return
 	}
 	//log.Printf("Total count of rows: %d\n", numRecords)

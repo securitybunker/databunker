@@ -64,7 +64,7 @@ func (e mainEnv) expCancel(w http.ResponseWriter, r *http.Request, ps httprouter
 	status := ""
 	err = e.db.updateUserExpStatus(userTOKEN, status)
 	if err != nil {
-		ReturnError(w, r, "internal error", 405, nil, event)
+		ReturnError(w, r, "Internal error", 405, nil, event)
 		return
 	}
 	finalJSON := `{"status":"ok"}`
@@ -83,7 +83,7 @@ func (e mainEnv) expRetainData(w http.ResponseWriter, r *http.Request, ps httpro
 	}
 	userBson, err := e.db.lookupUserRecordByIndex(mode, identity, e.conf)
 	if userBson == nil || err != nil {
-		ReturnError(w, r, "internal error", 405, nil, event)
+		ReturnError(w, r, "Internal error", 405, nil, event)
 		return
 	}
 	userTOKEN := utils.GetUuidString(userBson["token"])
@@ -91,7 +91,7 @@ func (e mainEnv) expRetainData(w http.ResponseWriter, r *http.Request, ps httpro
 	status := "retain"
 	err = e.db.updateUserExpStatus(userTOKEN, status)
 	if err != nil {
-		ReturnError(w, r, "internal error", 405, nil, event)
+		ReturnError(w, r, "Internal error", 405, nil, event)
 		return
 	}
 	w.WriteHeader(200)
@@ -108,7 +108,7 @@ func (e mainEnv) expDeleteData(w http.ResponseWriter, r *http.Request, ps httpro
 	}
 	userJSON, userTOKEN, userBSON, err := e.db.getUserByIndex(identity, mode, e.conf)
 	if userJSON == nil || err != nil {
-		ReturnError(w, r, "internal error", 405, nil, event)
+		ReturnError(w, r, "Internal error", 405, nil, event)
 		return
 	}
 	event.Record = userTOKEN
@@ -118,7 +118,7 @@ func (e mainEnv) expDeleteData(w http.ResponseWriter, r *http.Request, ps httpro
 	}
 	_, err = e.db.deleteUserRecord(userJSON, userTOKEN, e.conf)
 	if err != nil {
-		ReturnError(w, r, "internal error", 405, nil, event)
+		ReturnError(w, r, "Internal error", 405, nil, event)
 		return
 	}
 	e.db.updateUserExpStatus(userTOKEN, "expired")
@@ -145,7 +145,7 @@ func (e mainEnv) expStart(w http.ResponseWriter, r *http.Request, ps httprouter.
 
 	postData, err := utils.GetJSONPostMap(r)
 	if err != nil {
-		ReturnError(w, r, "failed to decode request body", 405, err, event)
+		ReturnError(w, r, "Failed to decode the request body", 405, err, event)
 		return
 	}
 	endtime := utils.SetExpiration(e.conf.Policy.MaxUserRetentionPeriod, postData["expiration"])
@@ -156,12 +156,12 @@ func (e mainEnv) expStart(w http.ResponseWriter, r *http.Request, ps httprouter.
 	}
 	expToken, err := uuid.GenerateUUID()
 	if err != nil {
-		ReturnError(w, r, "internal error", 405, err, event)
+		ReturnError(w, r, "Internal error", 405, err, event)
 		return
 	}
 	err = e.db.initiateUserExpiration(userTOKEN, endtime, status, expToken)
 	if err != nil {
-		ReturnError(w, r, "internal error", 405, err, event)
+		ReturnError(w, r, "Internal error", 405, err, event)
 		return
 	}
 	finalJSON := fmt.Sprintf(`{"status":"ok","exptoken":"%s"}`, expToken)

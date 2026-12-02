@@ -49,7 +49,7 @@ func EnforceUUID(w http.ResponseWriter, uuidCode string, event *AuditEvent) bool
                 //fmt.Printf("405 bad uuid in : %s\n", uuidCode)
                 w.Header().Set("Content-Type", "application/json; charset=utf-8")
                 w.WriteHeader(405)
-                fmt.Fprintf(w, `{"status":"error","message":"bad uuid"}`)
+                fmt.Fprintf(w, `{"status":"error","message":"Bad UUID"}`)
                 if event != nil {
                         event.Status = "error"
                         event.Msg = "bad uuid"
@@ -103,7 +103,7 @@ func (e mainEnv) EnforceAuth(w http.ResponseWriter, r *http.Request, event *Audi
 	w.Write([]byte("Access denied"))
 	if event != nil {
 		event.Status = "error"
-		event.Msg = "access denied"
+		event.Msg = "Access denied"
 	}
 	return ""
 }
@@ -148,7 +148,7 @@ func (e mainEnv) auditEventList(w http.ResponseWriter, r *http.Request, ps httpr
 	}
 	resultJSON, counter, err := e.db.getAuditEvents(userTOKEN, offset, limit)
 	if err != nil {
-		ReturnError(w, r, "internal error", 405, err, event)
+		ReturnError(w, r, "Internal error", 405, err, event)
 		return
 	}
 	//fmt.Printf("Total count of events: %d\n", counter)
@@ -173,7 +173,7 @@ func (e mainEnv) auditEventListAll(w http.ResponseWriter, r *http.Request, ps ht
 	}
 	resultJSON, counter, err := e.db.getAdminAuditEvents(offset, limit)
 	if err != nil {
-		ReturnError(w, r, "internal error", 405, err, nil)
+		ReturnError(w, r, "Internal error", 405, err, nil)
 		return
 	}
 	//fmt.Printf("Total count of events: %d\n", counter)
@@ -194,7 +194,7 @@ func (e mainEnv) auditEventGet(w http.ResponseWriter, r *http.Request, ps httpro
 	userTOKEN, resultJSON, err := e.db.getAuditEvent(atoken)
 	log.Printf("extracted user token: %s", userTOKEN)
 	if err != nil {
-		ReturnError(w, r, "internal error", 405, err, event)
+		ReturnError(w, r, "Internal error", 405, err, event)
 		return
 	}
 	event.Record = userTOKEN
