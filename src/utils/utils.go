@@ -83,7 +83,7 @@ var interestingHeaders = []string{"x-forwarded", "x-forwarded-for", "x-coming-fr
 	"forwarded-for", "forwarded", "client-ip", "user-agent", "cookie", "referer"}
 
 func getMeta(r *http.Request) string {
-	headers := bson.M{}
+	headers := map[string]interface{}{}
 	for idx, val := range r.Header {
 		idx0 := strings.ToLower(idx)
 		log.Printf("Checking header: %s\n", idx0)

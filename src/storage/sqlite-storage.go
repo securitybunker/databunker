@@ -14,8 +14,6 @@ import (
 
 	_ "modernc.org/sqlite"
 	//"github.com/schollz/sqlite3dump"
-	"go.mongodb.org/mongo-driver/bson"
-	"go.mongodb.org/mongo-driver/bson/primitive"
 )
 
 var (
@@ -198,19 +196,8 @@ func (dbobj SQLiteDB) decodeFieldsValues(data interface{}) (string, []interface{
 	values := make([]interface{}, 0)
 
 	switch t := data.(type) {
-	case primitive.M:
-		//fmt.Println("decodeFieldsValues format is: primitive.M")
-		for idx, val := range data.(primitive.M) {
-			if len(fields) == 0 {
-				fields = dbobj.escapeName(idx)
-			} else {
-				fields = fields + "," + dbobj.escapeName(idx)
-			}
-			values = append(values, val)
-		}
-	case *primitive.M:
-		//fmt.Println("decodeFieldsValues format is: *primitive.M")
-		for idx, val := range *data.(*primitive.M) {
+	case *map[string]interface{}:
+		for idx, val := range *data.(*map[string]interface{}) {
 			if len(fields) == 0 {
 				fields = dbobj.escapeName(idx)
 			} else {
@@ -248,7 +235,7 @@ func (dbobj SQLiteDB) decodeForCleanup(bdel []string) string {
 	return fields
 }
 
-func (dbobj SQLiteDB) decodeForUpdate(bdoc *bson.M, bdel []string) (string, []interface{}) {
+func (dbobj SQLiteDB) decodeForUpdate(bdoc *map[string]interface{}, bdel []string) (string, []interface{}) {
 	values := make([]interface{}, 0)
 	fields := ""
 
@@ -370,21 +357,21 @@ func (dbobj SQLiteDB) CountRecords(t Tbl, keyName string, keyValue string) (int6
 }
 
 // UpdateRecord updates database record
-func (dbobj SQLiteDB) UpdateRecord(t Tbl, keyName string, keyValue string, bdoc *bson.M) (int64, error) {
+func (dbobj SQLiteDB) UpdateRecord(t Tbl, keyName string, keyValue string, bdoc *map[string]interface{}) (int64, error) {
 	table := GetTable(t)
 	filter := dbobj.escapeName(keyName) + "=\"" + keyValue + "\""
 	return dbobj.updateRecordInTableDo(table, filter, bdoc, nil)
 }
 
 // UpdateRecordInTable updates database record
-func (dbobj SQLiteDB) UpdateRecordInTable(table string, keyName string, keyValue string, bdoc *bson.M) (int64, error) {
+func (dbobj SQLiteDB) UpdateRecordInTable(table string, keyName string, keyValue string, bdoc *map[string]interface{}) (int64, error) {
 	filter := dbobj.escapeName(keyName) + "=\"" + keyValue + "\""
 	return dbobj.updateRecordInTableDo(table, filter, bdoc, nil)
 }
 
 // UpdateRecord2 updates database record
 func (dbobj SQLiteDB) UpdateRecord2(t Tbl, keyName string, keyValue string,
-	keyName2 string, keyValue2 string, bdoc *bson.M, bdel []string) (int64, error) {
+	keyName2 string, keyValue2 string, bdoc *map[string]interface{}, bdel []string) (int64, error) {
 	table := GetTable(t)
 	filter := dbobj.escapeName(keyName) + "=\"" + keyValue + "\" AND " +
 		dbobj.escapeName(keyName2) + "=\"" + keyValue2 + "\""
@@ -393,13 +380,13 @@ func (dbobj SQLiteDB) UpdateRecord2(t Tbl, keyName string, keyValue string,
 
 // UpdateRecordInTable2 updates database record
 func (dbobj SQLiteDB) UpdateRecordInTable2(table string, keyName string,
-	keyValue string, keyName2 string, keyValue2 string, bdoc *bson.M, bdel []string) (int64, error) {
+	keyValue string, keyName2 string, keyValue2 string, bdoc *map[string]interface{}, bdel []string) (int64, error) {
 	filter := dbobj.escapeName(keyName) + "=\"" + keyValue + "\" AND " +
 		dbobj.escapeName(keyName2) + "=\"" + keyValue2 + "\""
 	return dbobj.updateRecordInTableDo(table, filter, bdoc, bdel)
 }
 
-func (dbobj SQLiteDB) updateRecordInTableDo(table string, filter string, bdoc *bson.M, bdel []string) (int64, error) {
+func (dbobj SQLiteDB) updateRecordInTableDo(table string, filter string, bdoc *map[string]interface{}, bdel []string) (int64, error) {
 	op, values := dbobj.decodeForUpdate(bdoc, bdel)
 	q := "update " + table + " SET " + op + " WHERE " + filter
 	//fmt.Printf("q: %s\n", q)
@@ -421,7 +408,7 @@ func (dbobj SQLiteDB) updateRecordInTableDo(table string, filter string, bdoc *b
 }
 
 // Lookup record by multiple fields
-func (dbobj SQLiteDB) LookupRecord(t Tbl, row bson.M) (bson.M, error) {
+func (dbobj SQLiteDB) LookupRecord(t Tbl, row map[string]interface{}) (map[string]interface{}, error) {
 	table := GetTable(t)
 	q := "select * from " + table + " WHERE "
 	num := 1
@@ -438,7 +425,7 @@ func (dbobj SQLiteDB) LookupRecord(t Tbl, row bson.M) (bson.M, error) {
 }
 
 // GetRecord returns specific record from database
-func (dbobj SQLiteDB) GetRecord(t Tbl, keyName string, keyValue string) (bson.M, error) {
+func (dbobj SQLiteDB) GetRecord(t Tbl, keyName string, keyValue string) (map[string]interface{}, error) {
 	table := GetTable(t)
 	q := "select * from " + table + " WHERE " + dbobj.escapeName(keyName) + "=$1"
 	values := make([]interface{}, 0)
@@ -447,7 +434,7 @@ func (dbobj SQLiteDB) GetRecord(t Tbl, keyName string, keyValue string) (bson.M,
 }
 
 // GetRecordFromTable returns specific record from database
-func (dbobj SQLiteDB) GetRecordFromTable(table string, keyName string, keyValue string) (bson.M, error) {
+func (dbobj SQLiteDB) GetRecordFromTable(table string, keyName string, keyValue string) (map[string]interface{}, error) {
 	q := "select * from " + table + " WHERE " + dbobj.escapeName(keyName) + "=$1"
 	values := make([]interface{}, 0)
 	values = append(values, keyValue)
@@ -456,7 +443,7 @@ func (dbobj SQLiteDB) GetRecordFromTable(table string, keyName string, keyValue 
 
 // GetRecord2  returns specific record from database
 func (dbobj SQLiteDB) GetRecord2(t Tbl, keyName string, keyValue string,
-	keyName2 string, keyValue2 string) (bson.M, error) {
+	keyName2 string, keyValue2 string) (map[string]interface{}, error) {
 	table := GetTable(t)
 	q := "select * from " + table + " WHERE " + dbobj.escapeName(keyName) + "=$1 AND " +
 		dbobj.escapeName(keyName2) + "=$2"
@@ -466,7 +453,7 @@ func (dbobj SQLiteDB) GetRecord2(t Tbl, keyName string, keyValue string,
 	return dbobj.getOneRecord(q, values)
 }
 
-func (dbobj SQLiteDB) getOneRecord(q string, values []interface{}) (bson.M, error) {
+func (dbobj SQLiteDB) getOneRecord(q string, values []interface{}) (map[string]interface{}, error) {
 	//fmt.Printf("query: %s\n", q)
 
 	tx, err := dbobj.db.Begin()
@@ -492,7 +479,7 @@ func (dbobj SQLiteDB) getOneRecord(q string, values []interface{}) (bson.M, erro
 		return nil, err
 	}
 	//pointers := make([]interface{}, len(columnNames))
-	recBson := bson.M{}
+	recBson := map[string]interface{}{}
 	rows.Next()
 	columnPointers := make([]interface{}, len(columnNames))
 	//for i, _ := range columnNames {

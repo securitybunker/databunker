@@ -13,8 +13,6 @@ import (
 	"time"
 
 	_ "github.com/go-sql-driver/mysql"
-	"go.mongodb.org/mongo-driver/bson"
-	"go.mongodb.org/mongo-driver/bson/primitive"
 )
 
 // MySQL struct is used to store database object
@@ -205,19 +203,8 @@ func (dbobj MySQLDB) decodeFieldsValues(data interface{}) (string, []interface{}
 	values := make([]interface{}, 0)
 
 	switch t := data.(type) {
-	case primitive.M:
-		//fmt.Println("decodeFieldsValues format is: primitive.M")
-		for idx, val := range data.(primitive.M) {
-			if len(fields) == 0 {
-				fields = dbobj.escapeName(idx)
-			} else {
-				fields = fields + "," + dbobj.escapeName(idx)
-			}
-			values = append(values, val)
-		}
-	case *primitive.M:
-		//fmt.Println("decodeFieldsValues format is: *primitive.M")
-		for idx, val := range *data.(*primitive.M) {
+	case *map[string]interface{}:
+		for idx, val := range *data.(*map[string]interface{}) {
 			if len(fields) == 0 {
 				fields = dbobj.escapeName(idx)
 			} else {
@@ -255,7 +242,7 @@ func (dbobj MySQLDB) decodeForCleanup(bdel []string) string {
 	return fields
 }
 
-func (dbobj MySQLDB) decodeForUpdate(bdoc *bson.M, bdel []string) (string, []interface{}) {
+func (dbobj MySQLDB) decodeForUpdate(bdoc *map[string]interface{}, bdel []string) (string, []interface{}) {
 	values := make([]interface{}, 0)
 	fields := ""
 
@@ -376,21 +363,21 @@ func (dbobj MySQLDB) CountRecords(t Tbl, keyName string, keyValue string) (int64
 }
 
 // UpdateRecord updates database record
-func (dbobj MySQLDB) UpdateRecord(t Tbl, keyName string, keyValue string, bdoc *bson.M) (int64, error) {
+func (dbobj MySQLDB) UpdateRecord(t Tbl, keyName string, keyValue string, bdoc *map[string]interface{}) (int64, error) {
 	table := GetTable(t)
 	filter := dbobj.escapeName(keyName) + "=\"" + keyValue + "\""
 	return dbobj.updateRecordInTableDo(table, filter, bdoc, nil)
 }
 
 // UpdateRecordInTable updates database record
-func (dbobj MySQLDB) UpdateRecordInTable(table string, keyName string, keyValue string, bdoc *bson.M) (int64, error) {
+func (dbobj MySQLDB) UpdateRecordInTable(table string, keyName string, keyValue string, bdoc *map[string]interface{}) (int64, error) {
 	filter := dbobj.escapeName(keyName) + "=\"" + keyValue + "\""
 	return dbobj.updateRecordInTableDo(table, filter, bdoc, nil)
 }
 
 // UpdateRecord2 updates database record
 func (dbobj MySQLDB) UpdateRecord2(t Tbl, keyName string, keyValue string,
-	keyName2 string, keyValue2 string, bdoc *bson.M, bdel []string) (int64, error) {
+	keyName2 string, keyValue2 string, bdoc *map[string]interface{}, bdel []string) (int64, error) {
 	table := GetTable(t)
 	filter := dbobj.escapeName(keyName) + "=\"" + keyValue + "\" AND " +
 		dbobj.escapeName(keyName2) + "=\"" + keyValue2 + "\""
@@ -399,13 +386,13 @@ func (dbobj MySQLDB) UpdateRecord2(t Tbl, keyName string, keyValue string,
 
 // UpdateRecordInTable2 updates database record
 func (dbobj MySQLDB) UpdateRecordInTable2(table string, keyName string,
-	keyValue string, keyName2 string, keyValue2 string, bdoc *bson.M, bdel []string) (int64, error) {
+	keyValue string, keyName2 string, keyValue2 string, bdoc *map[string]interface{}, bdel []string) (int64, error) {
 	filter := dbobj.escapeName(keyName) + "=\"" + keyValue + "\" AND " +
 		dbobj.escapeName(keyName2) + "=\"" + keyValue2 + "\""
 	return dbobj.updateRecordInTableDo(table, filter, bdoc, bdel)
 }
 
-func (dbobj MySQLDB) updateRecordInTableDo(table string, filter string, bdoc *bson.M, bdel []string) (int64, error) {
+func (dbobj MySQLDB) updateRecordInTableDo(table string, filter string, bdoc *map[string]interface{}, bdel []string) (int64, error) {
 	op, values := dbobj.decodeForUpdate(bdoc, bdel)
 	q := "update " + table + " SET " + op + " WHERE " + filter
 	//fmt.Printf("q: %s\n", q)
@@ -427,7 +414,7 @@ func (dbobj MySQLDB) updateRecordInTableDo(table string, filter string, bdoc *bs
 }
 
 // Lookup record by multiple fields
-func (dbobj MySQLDB) LookupRecord(t Tbl, row bson.M) (bson.M, error) {
+func (dbobj MySQLDB) LookupRecord(t Tbl, row map[string]interface{}) (map[string]interface{}, error) {
 	table := GetTable(t)
 	q := "select * from " + table + " WHERE "
 	num := 1
@@ -444,7 +431,7 @@ func (dbobj MySQLDB) LookupRecord(t Tbl, row bson.M) (bson.M, error) {
 }
 
 // GetRecord returns specific record from database
-func (dbobj MySQLDB) GetRecord(t Tbl, keyName string, keyValue string) (bson.M, error) {
+func (dbobj MySQLDB) GetRecord(t Tbl, keyName string, keyValue string) (map[string]interface{}, error) {
 	table := GetTable(t)
 	q := "select * from " + table + " WHERE " + dbobj.escapeName(keyName) + "=?"
 	values := make([]interface{}, 0)
@@ -453,7 +440,7 @@ func (dbobj MySQLDB) GetRecord(t Tbl, keyName string, keyValue string) (bson.M, 
 }
 
 // GetRecordFromTable returns specific record from database
-func (dbobj MySQLDB) GetRecordFromTable(table string, keyName string, keyValue string) (bson.M, error) {
+func (dbobj MySQLDB) GetRecordFromTable(table string, keyName string, keyValue string) (map[string]interface{}, error) {
 	q := "select * from " + table + " WHERE " + dbobj.escapeName(keyName) + "=?"
 	values := make([]interface{}, 0)
 	values = append(values, keyValue)
@@ -462,7 +449,7 @@ func (dbobj MySQLDB) GetRecordFromTable(table string, keyName string, keyValue s
 
 // GetRecord2  returns specific record from database
 func (dbobj MySQLDB) GetRecord2(t Tbl, keyName string, keyValue string,
-	keyName2 string, keyValue2 string) (bson.M, error) {
+	keyName2 string, keyValue2 string) (map[string]interface{}, error) {
 	table := GetTable(t)
 	q := "select * from " + table + " WHERE " + dbobj.escapeName(keyName) + "=? AND " +
 		dbobj.escapeName(keyName2) + "=?"
@@ -472,7 +459,7 @@ func (dbobj MySQLDB) GetRecord2(t Tbl, keyName string, keyValue string,
 	return dbobj.getOneRecord(q, values)
 }
 
-func (dbobj MySQLDB) getOneRecord(q string, values []interface{}) (bson.M, error) {
+func (dbobj MySQLDB) getOneRecord(q string, values []interface{}) (map[string]interface{}, error) {
 	//fmt.Printf("query: %s\n", q)
 
 	tx, err := dbobj.db.Begin()
@@ -505,7 +492,7 @@ func (dbobj MySQLDB) getOneRecord(q string, values []interface{}) (bson.M, error
 		return nil, err
 	}
 	//pointers := make([]interface{}, len(columnNames))
-	recBson := bson.M{}
+	recBson := map[string]interface{}{}
 	columnPointers := make([]interface{}, len(columnNames))
 	//for i, _ := range columnNames {
 	//		columnPointers[i] = new(interface{})

@@ -3,8 +3,6 @@ package storage
 import (
 	"net/http"
 	"os"
-
-	"go.mongodb.org/mongo-driver/bson"
 )
 
 // Tbl is used to store table id
@@ -82,14 +80,14 @@ type BackendDB interface {
 	CreateRecord(Tbl, interface{}) (int, error)
 	CountRecords0(Tbl) (int64, error)
 	CountRecords(Tbl, string, string) (int64, error)
-	UpdateRecord(Tbl, string, string, *bson.M) (int64, error)
-	UpdateRecordInTable(string, string, string, *bson.M) (int64, error)
-	UpdateRecord2(Tbl, string, string, string, string, *bson.M, []string) (int64, error)
-	UpdateRecordInTable2(string, string, string, string, string, *bson.M, []string) (int64, error)
-	LookupRecord(Tbl, bson.M) (bson.M, error)
-	GetRecord(Tbl, string, string) (bson.M, error)
-	GetRecordFromTable(string, string, string) (bson.M, error)
-	GetRecord2(Tbl, string, string, string, string) (bson.M, error)
+	UpdateRecord(Tbl, string, string, *map[string]interface{}) (int64, error)
+	UpdateRecordInTable(string, string, string, *map[string]interface{}) (int64, error)
+	UpdateRecord2(Tbl, string, string, string, string, *map[string]interface{}, []string) (int64, error)
+	UpdateRecordInTable2(string, string, string, string, string, *map[string]interface{}, []string) (int64, error)
+	LookupRecord(Tbl, map[string]interface{}) (map[string]interface{}, error)
+	GetRecord(Tbl, string, string) (map[string]interface{}, error)
+	GetRecordFromTable(string, string, string) (map[string]interface{}, error)
+	GetRecord2(Tbl, string, string, string, string) (map[string]interface{}, error)
 	DeleteRecord(Tbl, string, string) (int64, error)
 	DeleteRecordInTable(string, string, string) (int64, error)
 	DeleteRecord2(Tbl, string, string, string, string) (int64, error)

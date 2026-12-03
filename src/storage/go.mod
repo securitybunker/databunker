@@ -5,7 +5,6 @@ go 1.26.0
 require (
 	github.com/go-sql-driver/mysql v1.10.2
 	github.com/lib/pq v1.12.3
-	go.mongodb.org/mongo-driver v1.17.10
 	modernc.org/sqlite v1.62.0
 )
 
