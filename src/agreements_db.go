@@ -7,7 +7,6 @@ import (
 
 	"github.com/securitybunker/databunker/src/storage"
 	"github.com/securitybunker/databunker/src/utils"
-	"go.mongodb.org/mongo-driver/bson"
 )
 
 type agreement struct {
@@ -29,7 +28,7 @@ func (dbobj dbcon) acceptAgreement(userTOKEN string, mode string, identity strin
 	status string, agreementmethod string, referencecode string, lastmodifiedby string,
 	starttime int32, endtime int32) (bool, error) {
 	now := int32(time.Now().Unix())
-	bdoc := bson.M{}
+	bdoc := map[string]interface{}{}
 	bdoc["when"] = now
 	bdoc["status"] = status
 	bdoc["starttime"] = starttime
@@ -106,7 +105,7 @@ func (dbobj dbcon) linkAgreementRecords(userTOKEN string, identity string) error
 	if err != nil {
 		return err
 	}
-	bdoc := bson.M{}
+	bdoc := map[string]interface{}{}
 	bdoc["token"] = userTOKEN
 	bdoc["who"] = lookupValues[0]
 	for _, lookupValue := range lookupValues {
@@ -131,7 +130,7 @@ func (dbobj dbcon) withdrawAgreement(userTOKEN string, brief string, mode string
 		}
 		encIdentity = lookupValues[0]
 	}
-	bdoc := bson.M{}
+	bdoc := map[string]interface{}{}
 	bdoc["when"] = now
 	bdoc["mode"] = mode
 	bdoc["who"] = encIdentity
@@ -233,7 +232,7 @@ func (dbobj dbcon) expireAgreementRecords(notifyURL string) error {
 	for _, rec := range records {
 		now := int32(time.Now().Unix())
 		// update date, status
-		bdoc := bson.M{}
+		bdoc := map[string]interface{}{}
 		bdoc["when"] = now
 		bdoc["status"] = "expired"
 		userTOKEN := utils.GetUuidString(rec["token"])

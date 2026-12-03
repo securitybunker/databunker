@@ -7,7 +7,6 @@ import (
 	uuid "github.com/hashicorp/go-uuid"
 	"github.com/securitybunker/databunker/src/storage"
 	"github.com/securitybunker/databunker/src/utils"
-	"go.mongodb.org/mongo-driver/bson"
 )
 
 var rootXTOKEN string
@@ -39,7 +38,7 @@ func (dbobj dbcon) createRootXtoken(customRootXtoken string) (string, error) {
 			return "", err
 		}
 	}
-	bdoc := bson.M{}
+	bdoc := map[string]interface{}{}
 	bdoc["xtoken"] = utils.HashString(dbobj.salt, rootToken)
 	bdoc["type"] = "root"
 	bdoc["token"] = ""
@@ -63,7 +62,7 @@ func (dbobj dbcon) genUserLoginXtoken(userTOKEN string) (string, string, error) 
 	hashedToken := utils.HashString(dbobj.salt, tokenUUID)
 	// by default login token for 30 minutes only
 	expired := int32(time.Now().Unix()) + 10*60
-	bdoc := bson.M{}
+	bdoc := map[string]interface{}{}
 	bdoc["token"] = userTOKEN
 	bdoc["xtoken"] = hashedToken
 	bdoc["type"] = "login"

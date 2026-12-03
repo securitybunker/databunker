@@ -9,7 +9,6 @@ import (
 	uuid "github.com/hashicorp/go-uuid"
 	"github.com/securitybunker/databunker/src/storage"
 	"github.com/securitybunker/databunker/src/utils"
-	"go.mongodb.org/mongo-driver/bson"
 )
 
 // oldForm encrypts the way earlier versions did.
@@ -33,7 +32,7 @@ func newForm(t *testing.T, value string) string {
 
 func addOldAgreement(t *testing.T, mode string, identity string, brief string, status string) {
 	t.Helper()
-	bdoc := bson.M{"when": int32(1), "creationtime": int32(1), "starttime": int32(0), "endtime": int32(0),
+	bdoc := map[string]interface{}{"when": int32(1), "creationtime": int32(1), "starttime": int32(0), "endtime": int32(0),
 		"brief": brief, "mode": mode, "who": oldForm(t, identity), "token": "", "status": status,
 		"agreementmethod": "api", "lastmodifiedby": "admin"}
 	if _, err := e.db.store.CreateRecord(storage.TblName.Agreements, &bdoc); err != nil {
@@ -44,7 +43,7 @@ func addOldAgreement(t *testing.T, mode string, identity string, brief string, s
 func addOldAudit(t *testing.T, userTOKEN string, when int32, title string) string {
 	t.Helper()
 	atoken, _ := uuid.GenerateUUID()
-	bdoc := bson.M{"atoken": atoken, "when": when, "title": title, "status": "ok",
+	bdoc := map[string]interface{}{"atoken": atoken, "when": when, "title": title, "status": "ok",
 		"who": oldForm(t, "admin"), "record": oldForm(t, userTOKEN), "debug": "old"}
 	if _, err := e.db.store.CreateRecord(storage.TblName.Audit, &bdoc); err != nil {
 		t.Fatalf("failed to add audit event: %s", err)
@@ -176,7 +175,7 @@ func TestOldAgreementDuplicateBrief(t *testing.T) {
 func TestOldAgreementView(t *testing.T) {
 	userTOKEN, _ := uuid.GenerateUUID()
 	addOldAgreement(t, "email", "old-view@example.com", "old-view", "yes")
-	bdoc := bson.M{"token": userTOKEN}
+	bdoc := map[string]interface{}{"token": userTOKEN}
 	e.db.store.UpdateRecord(storage.TblName.Agreements, "who", oldForm(t, "old-view@example.com"), &bdoc)
 	data, err := e.db.viewAgreementRecord(userTOKEN, "old-view")
 	if err != nil || !strings.Contains(string(data), "old-view@example.com") {

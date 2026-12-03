@@ -7,13 +7,12 @@ import (
 	"time"
 
 	"github.com/securitybunker/databunker/src/storage"
-	"go.mongodb.org/mongo-driver/bson"
 )
 
 func (dbobj dbcon) createLegalBasis(brief string, newbrief string, module string, shortdesc string,
 	fulldesc string, basistype string, requiredmsg string, status string,
 	usercontrol bool, requiredflag bool) (bool, error) {
-	bdoc := bson.M{}
+	bdoc := map[string]interface{}{}
 	bdoc["basistype"] = basistype
 	bdoc["module"] = module
 	bdoc["shortdesc"] = shortdesc
@@ -61,12 +60,12 @@ func (dbobj dbcon) deleteLegalBasis(brief string) (bool, error) {
 		return true, nil
 	}
 	// change status to revoked for users
-	bdoc := bson.M{}
+	bdoc := map[string]interface{}{}
 	now := int32(time.Now().Unix())
 	bdoc["when"] = now
 	bdoc["status"] = "revoked"
 	dbobj.store.UpdateRecord2(storage.TblName.Agreements, "brief", brief, "status", "yes", &bdoc, nil)
-	bdoc2 := bson.M{}
+	bdoc2 := map[string]interface{}{}
 	bdoc2["status"] = "deleted"
 	dbobj.store.UpdateRecord(storage.TblName.Legalbasis, "brief", brief, &bdoc2)
 	return true, nil
@@ -74,7 +73,7 @@ func (dbobj dbcon) deleteLegalBasis(brief string) (bool, error) {
 
 func (dbobj dbcon) revokeLegalBasis(brief string) (bool, error) {
 	// look up for user with this legal basis
-	bdoc := bson.M{}
+	bdoc := map[string]interface{}{}
 	now := int32(time.Now().Unix())
 	bdoc["who"] = "admin"
 	bdoc["when"] = now
@@ -93,7 +92,7 @@ func (dbobj dbcon) getLegalBasisCookieConf() ([]byte, []byte, int, error) {
 		return []byte("[]"), []byte("[]"), 0, err
 	}
 	count = 0
-	var results []bson.M
+	var results []map[string]interface{}
 	cookies := make(map[string]bool)
 	for _, element := range records {
 		if _, ok := element["module"]; ok {
@@ -109,7 +108,7 @@ func (dbobj dbcon) getLegalBasisCookieConf() ([]byte, []byte, int, error) {
 	if count == 0 {
 		return []byte("[]"), []byte("[]"), 0, err
 	}
-	var scripts []bson.M
+	var scripts []map[string]interface{}
 	records0, err := dbobj.store.GetList0(storage.TblName.Processingactivities, 0, 0, "")
 	for _, record := range records0 {
 		if record["legalbasis"] != nil && record["script"] != nil && len(record["script"].(string)) > 0 {
@@ -124,7 +123,7 @@ func (dbobj dbcon) getLegalBasisCookieConf() ([]byte, []byte, int, error) {
 				}
 			}
 			if len(found) > 0 {
-				bdoc := bson.M{}
+				bdoc := map[string]interface{}{}
 				bdoc["script"] = record["script"]
 				bdoc["briefs"] = found
 				//fmt.Println("appending bdoc script")

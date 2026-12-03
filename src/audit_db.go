@@ -10,7 +10,6 @@ import (
 	uuid "github.com/hashicorp/go-uuid"
 	"github.com/securitybunker/databunker/src/storage"
 	"github.com/securitybunker/databunker/src/utils"
-	"go.mongodb.org/mongo-driver/bson"
 )
 
 func SaveAuditEvent(event *AuditEvent, db *dbcon, conf Config) {
@@ -20,7 +19,7 @@ func SaveAuditEvent(event *AuditEvent, db *dbcon, conf Config) {
 	if conf.Generic.DisableAudit == true {
 		return
 	}
-	bdoc := bson.M{}
+	bdoc := map[string]interface{}{}
 	atoken, _ := uuid.GenerateUUID()
 	bdoc["atoken"] = atoken
 	bdoc["when"] = event.When
@@ -109,7 +108,7 @@ func (dbobj dbcon) getAuditEvents(userTOKEN string, offset int32, limit int32) (
 	if count == 0 {
 		return []byte("[]"), 0, err
 	}
-	var results []bson.M
+	var results []map[string]interface{}
 	code := dbobj.GetCode()
 	for _, element := range records {
 		element["more"] = false
@@ -146,7 +145,7 @@ func (dbobj dbcon) getAdminAuditEvents(offset int32, limit int32) ([]byte, int64
 	if count == 0 {
 		return []byte("[]"), 0, err
 	}
-	var results []bson.M
+	var results []map[string]interface{}
 	records, err := dbobj.store.GetList0(storage.TblName.Audit, offset, limit, "when")
 	if err != nil {
 		return nil, 0, err
@@ -203,7 +202,7 @@ func (dbobj dbcon) getAuditEvent(atoken string) (string, []byte, error) {
 	if value, ok := record["debug"]; ok {
 		debug = value.(string)
 	}
-	//recBson := bson.M{}
+	//recBson := map[string]interface{}{}
 	userTOKEN := ""
 	if _, ok := record["record"]; !ok {
 		return userTOKEN, nil, errors.New("not found")

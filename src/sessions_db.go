@@ -8,7 +8,6 @@ import (
 
 	"github.com/securitybunker/databunker/src/storage"
 	"github.com/securitybunker/databunker/src/utils"
-	"go.mongodb.org/mongo-driver/bson"
 )
 
 type sessionEvent struct {
@@ -27,7 +26,7 @@ func (dbobj dbcon) createSessionRecord(sessionUUID string, userTOKEN string, end
 	}
 	encodedStr := base64.StdEncoding.EncodeToString(encoded)
 	now := int32(time.Now().Unix())
-	bdoc := bson.M{}
+	bdoc := map[string]interface{}{}
 	bdoc["token"] = userTOKEN
 	bdoc["session"] = sessionUUID
 	bdoc["endtime"] = endtime

@@ -10,12 +10,11 @@ import (
 	jsonpatch "github.com/evanphx/json-patch"
 	"github.com/securitybunker/databunker/src/storage"
 	"github.com/securitybunker/databunker/src/utils"
-	"go.mongodb.org/mongo-driver/bson"
 )
 
 func (dbobj dbcon) getUserApp(userTOKEN string, userBSON map[string]interface{}, appName string, conf Config) ([]byte, error) {
 	appNameFull := "app_" + appName
-	var record bson.M
+	var record map[string]interface{}
 	var err error
 	if conf.Generic.UseSeparateAppTables == true {
 		record, err = dbobj.store.GetRecordFromTable(appNameFull, "token", userTOKEN)
@@ -66,7 +65,7 @@ func (dbobj dbcon) createAppRecord(jsonData []byte, userTOKEN string, userBSON m
 	}
 
 	//var bdoc interface{}
-	bdoc := bson.M{}
+	bdoc := map[string]interface{}{}
 	bdoc["data"] = encodedStr
 	//it is ok to use md5 here, it is only for data sanity
 	md5Hash := md5.Sum([]byte(encodedStr)) // nosemgrep: go.lang.security.audit.crypto.use_of_weak_crypto.use-of-md5 -- non-cryptographic checksum (data sanity / indexing), not a security hash
@@ -104,7 +103,6 @@ func (dbobj dbcon) createAppRecord(jsonData []byte, userTOKEN string, userBSON m
 }
 
 func (dbobj dbcon) updateAppRecord(jsonDataPatch []byte, userTOKEN string, userBSON map[string]interface{}, appName string, event *AuditEvent, conf Config) (string, error) {
-	//_, err = collection.InsertOne(context.TODO(), bson.M{"name": "The Go Language2", "genre": "Coding", "authorId": "4"})
 	appNameFull := "app_" + appName
 	// get user key
 	userKey := userBSON["key"].(string)
@@ -112,7 +110,7 @@ func (dbobj dbcon) updateAppRecord(jsonDataPatch []byte, userTOKEN string, userB
 	if err != nil {
 		return userTOKEN, err
 	}
-	var record bson.M
+	var record map[string]interface{}
 	if conf.Generic.UseSeparateAppTables == true {
 		record, err = dbobj.store.GetRecordFromTable(appNameFull, "token", userTOKEN)
 	} else {
@@ -151,7 +149,7 @@ func (dbobj dbcon) updateAppRecord(jsonDataPatch []byte, userTOKEN string, userB
 		return userTOKEN, err
 	}
 	//fmt.Printf("result: %s\n", newJSON)
-	bdoc := bson.M{}
+	bdoc := map[string]interface{}{}
 	encoded, err := utils.Encrypt(dbobj.masterKey, recordKey, newJSON)
 	if err != nil {
 		return userTOKEN, err
@@ -189,7 +187,6 @@ func (dbobj dbcon) updateAppRecord(jsonDataPatch []byte, userTOKEN string, userB
 
 // go over app collections and check if we have user record inside
 func (dbobj dbcon) listUserApps(userTOKEN string, conf Config) ([]byte, error) {
-	//_, err = collection.InsertOne(context.TODO(), bson.M{"name": "The Go Language2", "genre": "Coding", "authorId": "4"})
 	var result []string
 	if conf.Generic.UseSeparateAppTables == true {
 		allCollections, err := dbobj.store.GetAllTables()

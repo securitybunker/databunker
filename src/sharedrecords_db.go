@@ -8,7 +8,6 @@ import (
 	uuid "github.com/hashicorp/go-uuid"
 	"github.com/securitybunker/databunker/src/storage"
 	"github.com/securitybunker/databunker/src/utils"
-	"go.mongodb.org/mongo-driver/bson"
 )
 
 func (dbobj dbcon) saveSharedRecord(userTOKEN string, fields string, endtime int32, appName string, partner string, conf Config) (string, error) {
@@ -26,7 +25,7 @@ func (dbobj dbcon) saveSharedRecord(userTOKEN string, fields string, endtime int
 		return "", err
 	}
 	now := int32(time.Now().Unix())
-	bdoc := bson.M{}
+	bdoc := map[string]interface{}{}
 	bdoc["token"] = userTOKEN
 	bdoc["record"] = recordUUID
 	bdoc["when"] = now
