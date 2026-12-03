@@ -23,7 +23,7 @@ require (
 )
 
 require (
-	github.com/securitybunker/databunker/src/storage v0.0.0-20261203121108-d48142c0be69
+	github.com/securitybunker/databunker/src/storage v0.0.0-20261203121750-4d5989c3dc60
 	github.com/securitybunker/databunker/src/utils v0.0.0-20261124091001-c896f2a498a2
 )
 

@@ -59,7 +59,7 @@ func (dbobj dbcon) createUserRecord(parsedData utils.UserJSONStruct, event *Audi
 		event.Record = userTOKEN
 	}
 	//log.Println("Creating new user")
-	_, err = dbobj.store.CreateRecord(storage.TblName.Users, &bdoc)
+	_, err = dbobj.store.CreateRecord(storage.TblName.Users, bdoc)
 	if err != nil {
 		log.Printf("Error in create!\n")
 		return "", err
@@ -72,7 +72,7 @@ func (dbobj dbcon) initiateUserExpiration(userTOKEN string, endtime int32, statu
 	bdoc["endtime"] = endtime
 	bdoc["expstatus"] = status
 	bdoc["exptoken"] = expToken
-	_, err := dbobj.store.UpdateRecord(storage.TblName.Users, "token", userTOKEN, &bdoc)
+	_, err := dbobj.store.UpdateRecord(storage.TblName.Users, "token", userTOKEN, bdoc)
 	return err
 }
 
@@ -87,7 +87,7 @@ func (dbobj dbcon) updateUserExpStatus(userTOKEN string, status string) error {
 		bdoc["exptoken"] = ""
 	}
 	bdoc["expstatus"] = status
-	_, err := dbobj.store.UpdateRecord(storage.TblName.Users, "token", userTOKEN, &bdoc)
+	_, err := dbobj.store.UpdateRecord(storage.TblName.Users, "token", userTOKEN, bdoc)
 	return err
 }
 
@@ -111,9 +111,9 @@ func (dbobj dbcon) generateTempLoginCode(userTOKEN string) (int32, bool) {
 		if hasExp {
 			// Compare-and-swap on the old expiry so parallel prelogins can't reset the counter twice.
 			n, err = dbobj.store.UpdateRecord2(storage.TblName.Users, "token", userTOKEN,
-				"tempcodeexp", strconv.Itoa(int(oldExp)), &bdoc, nil)
+				"tempcodeexp", strconv.Itoa(int(oldExp)), bdoc, nil)
 		} else {
-			n, err = dbobj.store.UpdateRecord(storage.TblName.Users, "token", userTOKEN, &bdoc)
+			n, err = dbobj.store.UpdateRecord(storage.TblName.Users, "token", userTOKEN, bdoc)
 		}
 		if err == nil && n == 1 {
 			return rnd, true
@@ -135,7 +135,7 @@ func (dbobj dbcon) generateDemoLoginCode(userTOKEN string) int32 {
 	bdoc["tempcodeexp"] = expired
 	bdoc["tempcodeattempts"] = 0
 	//log.Printf("op json: %s\n", update)
-	dbobj.store.UpdateRecord(storage.TblName.Users, "token", userTOKEN, &bdoc)
+	dbobj.store.UpdateRecord(storage.TblName.Users, "token", userTOKEN, bdoc)
 	return rnd
 }
 
@@ -152,7 +152,7 @@ func (dbobj dbcon) clearTempLoginCode(userTOKEN string) {
 	bdoc := map[string]interface{}{}
 	bdoc["tempcode"] = 0
 	bdoc["tempcodeexp"] = 0
-	dbobj.store.UpdateRecord(storage.TblName.Users, "token", userTOKEN, &bdoc)
+	dbobj.store.UpdateRecord(storage.TblName.Users, "token", userTOKEN, bdoc)
 }
 
 func (dbobj dbcon) validateUserRecordChange(oldUserJSON []byte, jsonDataPatch []byte, userTOKEN string, authResult string) (bool, error) {
@@ -316,7 +316,7 @@ func (dbobj dbcon) updateUserRecordDo(jsonDataPatch []byte, userTOKEN string, ol
 	// to make sure this record was not change by other thread
 
 	//log.Printf("op json: %s\n", update)
-	result, err := dbobj.store.UpdateRecord2(storage.TblName.Users, "token", userTOKEN, "md5", sig, &bdoc, bdel)
+	result, err := dbobj.store.UpdateRecord2(storage.TblName.Users, "token", userTOKEN, "md5", sig, bdoc, bdel)
 	if err != nil {
 		return nil, nil, false, err
 	}
@@ -511,7 +511,7 @@ func (dbobj dbcon) deleteUserRecord(userJSON []byte, userTOKEN string, conf Conf
 		md5Hash := md5.Sum([]byte(encodedStr)) // nosemgrep: go.lang.security.audit.crypto.use_of_weak_crypto.use-of-md5 -- non-cryptographic checksum (data sanity / indexing), not a security hash
 		bdoc["md5"] = base64.StdEncoding.EncodeToString(md5Hash[:])
 		bdoc["token"] = userTOKEN
-		result, err := dbobj.store.UpdateRecord2(storage.TblName.Users, "token", userTOKEN, "md5", sig, &bdoc, bdel)
+		result, err := dbobj.store.UpdateRecord2(storage.TblName.Users, "token", userTOKEN, "md5", sig, bdoc, bdel)
 		if err != nil {
 			return false, err
 		}

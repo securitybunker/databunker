@@ -35,7 +35,7 @@ func addOldAgreement(t *testing.T, mode string, identity string, brief string, s
 	bdoc := map[string]interface{}{"when": int32(1), "creationtime": int32(1), "starttime": int32(0), "endtime": int32(0),
 		"brief": brief, "mode": mode, "who": oldForm(t, identity), "token": "", "status": status,
 		"agreementmethod": "api", "lastmodifiedby": "admin"}
-	if _, err := e.db.store.CreateRecord(storage.TblName.Agreements, &bdoc); err != nil {
+	if _, err := e.db.store.CreateRecord(storage.TblName.Agreements, bdoc); err != nil {
 		t.Fatalf("failed to add agreement: %s", err)
 	}
 }
@@ -45,7 +45,7 @@ func addOldAudit(t *testing.T, userTOKEN string, when int32, title string) strin
 	atoken, _ := uuid.GenerateUUID()
 	bdoc := map[string]interface{}{"atoken": atoken, "when": when, "title": title, "status": "ok",
 		"who": oldForm(t, "admin"), "record": oldForm(t, userTOKEN), "debug": "old"}
-	if _, err := e.db.store.CreateRecord(storage.TblName.Audit, &bdoc); err != nil {
+	if _, err := e.db.store.CreateRecord(storage.TblName.Audit, bdoc); err != nil {
 		t.Fatalf("failed to add audit event: %s", err)
 	}
 	return atoken
@@ -176,7 +176,7 @@ func TestOldAgreementView(t *testing.T) {
 	userTOKEN, _ := uuid.GenerateUUID()
 	addOldAgreement(t, "email", "old-view@example.com", "old-view", "yes")
 	bdoc := map[string]interface{}{"token": userTOKEN}
-	e.db.store.UpdateRecord(storage.TblName.Agreements, "who", oldForm(t, "old-view@example.com"), &bdoc)
+	e.db.store.UpdateRecord(storage.TblName.Agreements, "who", oldForm(t, "old-view@example.com"), bdoc)
 	data, err := e.db.viewAgreementRecord(userTOKEN, "old-view")
 	if err != nil || !strings.Contains(string(data), "old-view@example.com") {
 		t.Fatalf("old identity must be readable: %s %v", data, err)

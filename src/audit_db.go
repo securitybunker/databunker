@@ -54,7 +54,7 @@ func SaveAuditEvent(event *AuditEvent, db *dbcon, conf Config) {
 	if len(event.After) > 0 {
 		bdoc["after"] = event.After
 	}
-	db.store.CreateRecord(storage.TblName.Audit, &bdoc)
+	db.store.CreateRecord(storage.TblName.Audit, bdoc)
 }
 
 // getAuditRecords pages over both encrypted forms. Rows in the older form are older, so they come last.

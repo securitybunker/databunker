@@ -38,7 +38,7 @@ func (dbobj dbcon) saveUserRequest(action, token string, userBSON map[string]int
 		}
 		bdoc["change"] = encodedStr
 	}
-	_, err = dbobj.store.CreateRecord(storage.TblName.Requests, &bdoc)
+	_, err = dbobj.store.CreateRecord(storage.TblName.Requests, bdoc)
 	if err != nil {
 		adminEmail := dbobj.GetTenantAdmin(cfg)
 		if len(adminEmail) > 0 {
@@ -133,5 +133,5 @@ func (dbobj dbcon) updateRequestStatus(rtoken string, status string, reason stri
 		bdoc["reason"] = reason
 	}
 	//fmt.Printf("op json: %s\n", update)
-	dbobj.store.UpdateRecord(storage.TblName.Requests, "rtoken", rtoken, &bdoc)
+	dbobj.store.UpdateRecord(storage.TblName.Requests, "rtoken", rtoken, bdoc)
 }

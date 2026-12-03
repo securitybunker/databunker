@@ -83,7 +83,7 @@ func (dbobj dbcon) createAppRecord(jsonData []byte, userTOKEN string, userBSON m
 			return userTOKEN, err
 		}
 		if record != nil {
-			_, err = dbobj.store.UpdateRecordInTable(appNameFull, "token", userTOKEN, &bdoc)
+			_, err = dbobj.store.UpdateRecordInTable(appNameFull, "token", userTOKEN, bdoc)
 		} else {
 			_, err = dbobj.store.CreateRecordInTable(appNameFull, bdoc)
 		}
@@ -93,10 +93,10 @@ func (dbobj dbcon) createAppRecord(jsonData []byte, userTOKEN string, userBSON m
 			return userTOKEN, err
 		}
 		if record != nil {
-			_, err = dbobj.store.UpdateRecord2(storage.TblName.Userapps, "token", userTOKEN, "appname", appName, &bdoc, nil)
+			_, err = dbobj.store.UpdateRecord2(storage.TblName.Userapps, "token", userTOKEN, "appname", appName, bdoc, nil)
 		} else {
 			bdoc["appname"] = appName
-			_, err = dbobj.store.CreateRecord(storage.TblName.Userapps, &bdoc)
+			_, err = dbobj.store.CreateRecord(storage.TblName.Userapps, bdoc)
 		}
 	}
 	return userTOKEN, err
@@ -165,9 +165,9 @@ func (dbobj dbcon) updateAppRecord(jsonDataPatch []byte, userTOKEN string, userB
 	// to make sure this record was not change by other thread
 	result := int64(0)
 	if conf.Generic.UseSeparateAppTables == true {
-		result, err = dbobj.store.UpdateRecordInTable2(appNameFull, "token", userTOKEN, "md5", sig, &bdoc, nil)
+		result, err = dbobj.store.UpdateRecordInTable2(appNameFull, "token", userTOKEN, "md5", sig, bdoc, nil)
 	} else {
-		result, err = dbobj.store.UpdateRecord2(storage.TblName.Userapps, "token", userTOKEN, "appname", appName, &bdoc, nil)
+		result, err = dbobj.store.UpdateRecord2(storage.TblName.Userapps, "token", userTOKEN, "appname", appName, bdoc, nil)
 	}
 	if err != nil {
 		return userTOKEN, err

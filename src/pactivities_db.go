@@ -39,13 +39,13 @@ func (dbobj dbcon) createProcessingActivity(activity string, newactivity string,
 		if len(newactivity) > 0 && newactivity != activity {
 			bdoc["activity"] = newactivity
 		}
-		_, err = dbobj.store.UpdateRecord(storage.TblName.Processingactivities, "activity", activity, &bdoc)
+		_, err = dbobj.store.UpdateRecord(storage.TblName.Processingactivities, "activity", activity, bdoc)
 		return false, err
 	}
 	now := int32(time.Now().Unix())
 	bdoc["activity"] = activity
 	bdoc["creationtime"] = now
-	_, err = dbobj.store.CreateRecord(storage.TblName.Processingactivities, &bdoc)
+	_, err = dbobj.store.CreateRecord(storage.TblName.Processingactivities, bdoc)
 	if err != nil {
 		fmt.Printf("error to insert record: %s\n", err)
 		return false, err
@@ -80,7 +80,7 @@ func (dbobj dbcon) linkProcessingActivity(activity string, brief string) (bool, 
 	}
 	bdoc := map[string]interface{}{}
 	bdoc["legalbasis"] = legalbasis
-	_, err = dbobj.store.UpdateRecord(storage.TblName.Processingactivities, "activity", activity, &bdoc)
+	_, err = dbobj.store.UpdateRecord(storage.TblName.Processingactivities, "activity", activity, bdoc)
 	return true, err
 }
 
@@ -117,7 +117,7 @@ func (dbobj dbcon) unlinkProcessingActivity(activity string, brief string) (bool
 	}
 	bdoc := map[string]interface{}{}
 	bdoc["legalbasis"] = legalbasis
-	_, err = dbobj.store.UpdateRecord(storage.TblName.Processingactivities, "activity", activity, &bdoc)
+	_, err = dbobj.store.UpdateRecord(storage.TblName.Processingactivities, "activity", activity, bdoc)
 	return true, err
 }
 
@@ -148,7 +148,7 @@ func (dbobj dbcon) unlinkProcessingActivityBrief(brief string) (bool, error) {
 		if found == true {
 			bdoc := map[string]interface{}{}
 			bdoc["legalbasis"] = legalbasis
-			dbobj.store.UpdateRecord(storage.TblName.Processingactivities, "activity", record["activity"].(string), &bdoc)
+			dbobj.store.UpdateRecord(storage.TblName.Processingactivities, "activity", record["activity"].(string), bdoc)
 		}
 	}
 	return true, nil

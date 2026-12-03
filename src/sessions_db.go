@@ -35,13 +35,13 @@ func (dbobj dbcon) createSessionRecord(sessionUUID string, userTOKEN string, end
 	bdoc["key"] = base64.StdEncoding.EncodeToString(recordKey)
 	record, err := dbobj.store.GetRecord(storage.TblName.Sessions, "session", sessionUUID)
 	if record == nil || len(record) == 0 {
-		_, err = dbobj.store.CreateRecord(storage.TblName.Sessions, &bdoc)
+		_, err = dbobj.store.CreateRecord(storage.TblName.Sessions, bdoc)
 		if err != nil {
 			return "", err
 		}
 		return sessionUUID, nil
 	}
-	dbobj.store.UpdateRecord(storage.TblName.Sessions, "session", sessionUUID, &bdoc)
+	dbobj.store.UpdateRecord(storage.TblName.Sessions, "session", sessionUUID, bdoc)
 	return sessionUUID, nil
 }
 

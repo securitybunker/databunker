@@ -34,13 +34,13 @@ func (dbobj dbcon) createLegalBasis(brief string, newbrief string, module string
 		if len(newbrief) > 0 && newbrief != brief {
 			bdoc["brief"] = newbrief
 		}
-		dbobj.store.UpdateRecord(storage.TblName.Legalbasis, "brief", brief, &bdoc)
+		dbobj.store.UpdateRecord(storage.TblName.Legalbasis, "brief", brief, bdoc)
 		return true, nil
 	}
 	bdoc["brief"] = brief
 	now := int32(time.Now().Unix())
 	bdoc["creationtime"] = now
-	_, err = dbobj.store.CreateRecord(storage.TblName.Legalbasis, &bdoc)
+	_, err = dbobj.store.CreateRecord(storage.TblName.Legalbasis, bdoc)
 	if err != nil {
 		log.Printf("error to insert record: %s\n", err)
 		return false, err
@@ -64,10 +64,10 @@ func (dbobj dbcon) deleteLegalBasis(brief string) (bool, error) {
 	now := int32(time.Now().Unix())
 	bdoc["when"] = now
 	bdoc["status"] = "revoked"
-	dbobj.store.UpdateRecord2(storage.TblName.Agreements, "brief", brief, "status", "yes", &bdoc, nil)
+	dbobj.store.UpdateRecord2(storage.TblName.Agreements, "brief", brief, "status", "yes", bdoc, nil)
 	bdoc2 := map[string]interface{}{}
 	bdoc2["status"] = "deleted"
-	dbobj.store.UpdateRecord(storage.TblName.Legalbasis, "brief", brief, &bdoc2)
+	dbobj.store.UpdateRecord(storage.TblName.Legalbasis, "brief", brief, bdoc2)
 	return true, nil
 }
 
@@ -78,7 +78,7 @@ func (dbobj dbcon) revokeLegalBasis(brief string) (bool, error) {
 	bdoc["who"] = "admin"
 	bdoc["when"] = now
 	bdoc["status"] = "revoked"
-	dbobj.store.UpdateRecord2(storage.TblName.Agreements, "brief", brief, "status", "yes", &bdoc, nil)
+	dbobj.store.UpdateRecord2(storage.TblName.Agreements, "brief", brief, "status", "yes", bdoc, nil)
 	return true, nil
 }
 

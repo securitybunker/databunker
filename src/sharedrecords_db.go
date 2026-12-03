@@ -39,7 +39,7 @@ func (dbobj dbcon) saveSharedRecord(userTOKEN string, fields string, endtime int
 	if len(partner) > 0 {
 		bdoc["partner"] = partner
 	}
-	_, err = dbobj.store.CreateRecord(storage.TblName.Sharedrecords, &bdoc)
+	_, err = dbobj.store.CreateRecord(storage.TblName.Sharedrecords, bdoc)
 	if err != nil {
 		return "", err
 	}
