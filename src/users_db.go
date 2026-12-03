@@ -14,12 +14,11 @@ import (
 	uuid "github.com/hashicorp/go-uuid"
 	"github.com/securitybunker/databunker/src/storage"
 	"github.com/securitybunker/databunker/src/utils"
-	"go.mongodb.org/mongo-driver/bson"
 )
 
 func (dbobj dbcon) createUserRecord(parsedData utils.UserJSONStruct, event *AuditEvent) (string, error) {
 	//var bdoc interface{}
-	bdoc := bson.M{}
+	bdoc := map[string]interface{}{}
 	userTOKEN, err := uuid.GenerateUUID()
 	if err != nil {
 		return "", err
@@ -28,7 +27,6 @@ func (dbobj dbcon) createUserRecord(parsedData utils.UserJSONStruct, event *Audi
 	if err != nil {
 		return "", err
 	}
-	//err = bson.UnmarshalExtJSON(jsonData, false, &bdoc)
 	encoded, err := utils.Encrypt(dbobj.masterKey, userKeyBinary, parsedData.JsonData)
 	if err != nil {
 		return "", err
@@ -61,7 +59,7 @@ func (dbobj dbcon) createUserRecord(parsedData utils.UserJSONStruct, event *Audi
 		event.Record = userTOKEN
 	}
 	//log.Println("Creating new user")
-	_, err = dbobj.store.CreateRecord(storage.TblName.Users, &bdoc)
+	_, err = dbobj.store.CreateRecord(storage.TblName.Users, bdoc)
 	if err != nil {
 		log.Printf("Error in create!\n")
 		return "", err
@@ -70,16 +68,16 @@ func (dbobj dbcon) createUserRecord(parsedData utils.UserJSONStruct, event *Audi
 }
 
 func (dbobj dbcon) initiateUserExpiration(userTOKEN string, endtime int32, status string, expToken string) error {
-	bdoc := bson.M{}
+	bdoc := map[string]interface{}{}
 	bdoc["endtime"] = endtime
 	bdoc["expstatus"] = status
 	bdoc["exptoken"] = expToken
-	_, err := dbobj.store.UpdateRecord(storage.TblName.Users, "token", userTOKEN, &bdoc)
+	_, err := dbobj.store.UpdateRecord(storage.TblName.Users, "token", userTOKEN, bdoc)
 	return err
 }
 
 func (dbobj dbcon) updateUserExpStatus(userTOKEN string, status string) error {
-	bdoc := bson.M{}
+	bdoc := map[string]interface{}{}
 	if status == "retain" {
 		bdoc["endtime"] = 0
 		bdoc["exptoken"] = ""
@@ -89,7 +87,7 @@ func (dbobj dbcon) updateUserExpStatus(userTOKEN string, status string) error {
 		bdoc["exptoken"] = ""
 	}
 	bdoc["expstatus"] = status
-	_, err := dbobj.store.UpdateRecord(storage.TblName.Users, "token", userTOKEN, &bdoc)
+	_, err := dbobj.store.UpdateRecord(storage.TblName.Users, "token", userTOKEN, bdoc)
 	return err
 }
 
@@ -108,14 +106,14 @@ func (dbobj dbcon) generateTempLoginCode(userTOKEN string) (int32, bool) {
 	oldExp, hasExp := rec["tempcodeexp"].(int32)
 	if oldExp < now {
 		rnd := utils.RandNum(6)
-		bdoc := bson.M{"tempcode": rnd, "tempcodeexp": now + 60, "tempcodeattempts": 0}
+		bdoc := map[string]interface{}{"tempcode": rnd, "tempcodeexp": now + 60, "tempcodeattempts": 0}
 		var n int64
 		if hasExp {
 			// Compare-and-swap on the old expiry so parallel prelogins can't reset the counter twice.
 			n, err = dbobj.store.UpdateRecord2(storage.TblName.Users, "token", userTOKEN,
-				"tempcodeexp", strconv.Itoa(int(oldExp)), &bdoc, nil)
+				"tempcodeexp", strconv.Itoa(int(oldExp)), bdoc, nil)
 		} else {
-			n, err = dbobj.store.UpdateRecord(storage.TblName.Users, "token", userTOKEN, &bdoc)
+			n, err = dbobj.store.UpdateRecord(storage.TblName.Users, "token", userTOKEN, bdoc)
 		}
 		if err == nil && n == 1 {
 			return rnd, true
@@ -131,13 +129,13 @@ func (dbobj dbcon) generateTempLoginCode(userTOKEN string) (int32, bool) {
 
 func (dbobj dbcon) generateDemoLoginCode(userTOKEN string) int32 {
 	rnd := int32(4444)
-	bdoc := bson.M{}
+	bdoc := map[string]interface{}{}
 	bdoc["tempcode"] = 4444
 	expired := int32(time.Now().Unix()) + 60
 	bdoc["tempcodeexp"] = expired
 	bdoc["tempcodeattempts"] = 0
 	//log.Printf("op json: %s\n", update)
-	dbobj.store.UpdateRecord(storage.TblName.Users, "token", userTOKEN, &bdoc)
+	dbobj.store.UpdateRecord(storage.TblName.Users, "token", userTOKEN, bdoc)
 	return rnd
 }
 
@@ -151,10 +149,10 @@ func (dbobj dbcon) countLoginAttempt(userTOKEN string) error {
 }
 
 func (dbobj dbcon) clearTempLoginCode(userTOKEN string) {
-	bdoc := bson.M{}
+	bdoc := map[string]interface{}{}
 	bdoc["tempcode"] = 0
 	bdoc["tempcodeexp"] = 0
-	dbobj.store.UpdateRecord(storage.TblName.Users, "token", userTOKEN, &bdoc)
+	dbobj.store.UpdateRecord(storage.TblName.Users, "token", userTOKEN, bdoc)
 }
 
 func (dbobj dbcon) validateUserRecordChange(oldUserJSON []byte, jsonDataPatch []byte, userTOKEN string, authResult string) (bool, error) {
@@ -179,7 +177,7 @@ func (dbobj dbcon) validateUserRecordChange(oldUserJSON []byte, jsonDataPatch []
 	return validateUserRecordChange(oldUserJSON, newJSON, authResult)
 }
 
-func (dbobj dbcon) updateUserRecord(jsonDataPatch []byte, userTOKEN string, userBSON bson.M, event *AuditEvent, conf Config) ([]byte, []byte, bool, error) {
+func (dbobj dbcon) updateUserRecord(jsonDataPatch []byte, userTOKEN string, userBSON map[string]interface{}, event *AuditEvent, conf Config) ([]byte, []byte, bool, error) {
 	oldJSON, newJSON, lookupErr, err := dbobj.updateUserRecordDo(jsonDataPatch, userTOKEN, userBSON, event, conf)
 	if lookupErr == true {
 		return oldJSON, newJSON, lookupErr, err
@@ -202,7 +200,7 @@ func (dbobj dbcon) updateUserRecord(jsonDataPatch []byte, userTOKEN string, user
 	return nil, nil, false, err
 }
 
-func (dbobj dbcon) updateUserRecordDo(jsonDataPatch []byte, userTOKEN string, oldUserBson bson.M, event *AuditEvent, conf Config) ([]byte, []byte, bool, error) {
+func (dbobj dbcon) updateUserRecordDo(jsonDataPatch []byte, userTOKEN string, oldUserBson map[string]interface{}, event *AuditEvent, conf Config) ([]byte, []byte, bool, error) {
 
 	// get user key
 	userKey := oldUserBson["key"].(string)
@@ -254,7 +252,7 @@ func (dbobj dbcon) updateUserRecordDo(jsonDataPatch []byte, userTOKEN string, ol
 	var bdel []string
 	sig := oldUserBson["md5"].(string)
 	// create new user record
-	bdoc := bson.M{}
+	bdoc := map[string]interface{}{}
 	keys := []string{"login", "email", "phone", "custom"}
 	newEmail := ""
 	for _, idx := range keys {
@@ -316,10 +314,9 @@ func (dbobj dbcon) updateUserRecordDo(jsonDataPatch []byte, userTOKEN string, ol
 
 	// here I add md5 of the original record to filter
 	// to make sure this record was not change by other thread
-	//filter2 := bson.D{{"token", userTOKEN}, {"md5", sig}}
 
 	//log.Printf("op json: %s\n", update)
-	result, err := dbobj.store.UpdateRecord2(storage.TblName.Users, "token", userTOKEN, "md5", sig, &bdoc, bdel)
+	result, err := dbobj.store.UpdateRecord2(storage.TblName.Users, "token", userTOKEN, "md5", sig, bdoc, bdel)
 	if err != nil {
 		return nil, nil, false, err
 	}
@@ -397,7 +394,7 @@ func (dbobj dbcon) getUsers(offset int32, limit int32) ([]byte, int64, error) {
 	if count == 0 {
 		return nil, 0, err
 	}
-	var results []bson.M
+	var results []map[string]interface{}
 	records, err := dbobj.store.GetList0(storage.TblName.Users, offset, limit, "token")
 	if err != nil {
 		return nil, 0, err
@@ -487,7 +484,7 @@ func (dbobj dbcon) deleteUserRecord(userJSON []byte, userTOKEN string, conf Conf
 			return false, err
 		}
 		sig := oldUserBson["md5"].(string)
-		bdoc := bson.M{}
+		bdoc := map[string]interface{}{}
 
 		if _, ok := record["email"]; ok {
 			log.Printf("Preservice email idx\n")
@@ -514,7 +511,7 @@ func (dbobj dbcon) deleteUserRecord(userJSON []byte, userTOKEN string, conf Conf
 		md5Hash := md5.Sum([]byte(encodedStr)) // nosemgrep: go.lang.security.audit.crypto.use_of_weak_crypto.use-of-md5 -- non-cryptographic checksum (data sanity / indexing), not a security hash
 		bdoc["md5"] = base64.StdEncoding.EncodeToString(md5Hash[:])
 		bdoc["token"] = userTOKEN
-		result, err := dbobj.store.UpdateRecord2(storage.TblName.Users, "token", userTOKEN, "md5", sig, &bdoc, bdel)
+		result, err := dbobj.store.UpdateRecord2(storage.TblName.Users, "token", userTOKEN, "md5", sig, bdoc, bdel)
 		if err != nil {
 			return false, err
 		}

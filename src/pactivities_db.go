@@ -9,7 +9,6 @@ import (
 
 	"github.com/securitybunker/databunker/src/storage"
 	"github.com/securitybunker/databunker/src/utils"
-	"go.mongodb.org/mongo-driver/bson"
 )
 
 type processingActivity struct {
@@ -23,7 +22,7 @@ type processingActivity struct {
 }
 
 func (dbobj dbcon) createProcessingActivity(activity string, newactivity string, title string, script string, fulldesc string, legalbasis string, applicableto string) (bool, error) {
-	bdoc := bson.M{}
+	bdoc := map[string]interface{}{}
 	bdoc["title"] = title
 	bdoc["script"] = script
 	bdoc["fulldesc"] = fulldesc
@@ -40,13 +39,13 @@ func (dbobj dbcon) createProcessingActivity(activity string, newactivity string,
 		if len(newactivity) > 0 && newactivity != activity {
 			bdoc["activity"] = newactivity
 		}
-		_, err = dbobj.store.UpdateRecord(storage.TblName.Processingactivities, "activity", activity, &bdoc)
+		_, err = dbobj.store.UpdateRecord(storage.TblName.Processingactivities, "activity", activity, bdoc)
 		return false, err
 	}
 	now := int32(time.Now().Unix())
 	bdoc["activity"] = activity
 	bdoc["creationtime"] = now
-	_, err = dbobj.store.CreateRecord(storage.TblName.Processingactivities, &bdoc)
+	_, err = dbobj.store.CreateRecord(storage.TblName.Processingactivities, bdoc)
 	if err != nil {
 		fmt.Printf("error to insert record: %s\n", err)
 		return false, err
@@ -79,9 +78,9 @@ func (dbobj dbcon) linkProcessingActivity(activity string, brief string) (bool, 
 	} else {
 		legalbasis = brief
 	}
-	bdoc := bson.M{}
+	bdoc := map[string]interface{}{}
 	bdoc["legalbasis"] = legalbasis
-	_, err = dbobj.store.UpdateRecord(storage.TblName.Processingactivities, "activity", activity, &bdoc)
+	_, err = dbobj.store.UpdateRecord(storage.TblName.Processingactivities, "activity", activity, bdoc)
 	return true, err
 }
 
@@ -116,9 +115,9 @@ func (dbobj dbcon) unlinkProcessingActivity(activity string, brief string) (bool
 	if found == false {
 		return true, nil
 	}
-	bdoc := bson.M{}
+	bdoc := map[string]interface{}{}
 	bdoc["legalbasis"] = legalbasis
-	_, err = dbobj.store.UpdateRecord(storage.TblName.Processingactivities, "activity", activity, &bdoc)
+	_, err = dbobj.store.UpdateRecord(storage.TblName.Processingactivities, "activity", activity, bdoc)
 	return true, err
 }
 
@@ -147,9 +146,9 @@ func (dbobj dbcon) unlinkProcessingActivityBrief(brief string) (bool, error) {
 			}
 		}
 		if found == true {
-			bdoc := bson.M{}
+			bdoc := map[string]interface{}{}
 			bdoc["legalbasis"] = legalbasis
-			dbobj.store.UpdateRecord(storage.TblName.Processingactivities, "activity", record["activity"].(string), &bdoc)
+			dbobj.store.UpdateRecord(storage.TblName.Processingactivities, "activity", record["activity"].(string), bdoc)
 		}
 	}
 	return true, nil

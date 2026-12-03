@@ -13,8 +13,6 @@ import (
 	"time"
 
 	_ "github.com/lib/pq"
-	"go.mongodb.org/mongo-driver/bson"
-	"go.mongodb.org/mongo-driver/bson/primitive"
 )
 
 // PGSQL struct is used to store database object
@@ -198,43 +196,16 @@ func (dbobj PGSQLDB) escapeName(name string) string {
 	return name
 }
 
-func (dbobj PGSQLDB) decodeFieldsValues(data interface{}) (string, []interface{}) {
+func (dbobj PGSQLDB) decodeFieldsValues(data map[string]interface{}) (string, []interface{}) {
 	fields := ""
 	values := make([]interface{}, 0)
-
-	switch t := data.(type) {
-	case primitive.M:
-		//fmt.Println("decodeFieldsValues format is: primitive.M")
-		for idx, val := range data.(primitive.M) {
-			if len(fields) == 0 {
-				fields = dbobj.escapeName(idx)
-			} else {
-				fields = fields + "," + dbobj.escapeName(idx)
-			}
-			values = append(values, val)
+	for idx, val := range data {
+		if len(fields) == 0 {
+			fields = dbobj.escapeName(idx)
+		} else {
+			fields = fields + "," + dbobj.escapeName(idx)
 		}
-	case *primitive.M:
-		//fmt.Println("decodeFieldsValues format is: *primitive.M")
-		for idx, val := range *data.(*primitive.M) {
-			if len(fields) == 0 {
-				fields = dbobj.escapeName(idx)
-			} else {
-				fields = fields + "," + dbobj.escapeName(idx)
-			}
-			values = append(values, val)
-		}
-	case map[string]interface{}:
-		//fmt.Println("decodeFieldsValues format is: map[string]interface{}")
-		for idx, val := range data.(map[string]interface{}) {
-			if len(fields) == 0 {
-				fields = dbobj.escapeName(idx)
-			} else {
-				fields = fields + "," + dbobj.escapeName(idx)
-			}
-			values = append(values, val)
-		}
-	default:
-		fmt.Printf("XXXXXX wrong type: %T\n", t)
+		values = append(values, val)
 	}
 	return fields, values
 }
@@ -253,19 +224,13 @@ func (dbobj PGSQLDB) decodeForCleanup(bdel []string) string {
 	return fields
 }
 
-func (dbobj PGSQLDB) decodeForUpdate(bdoc *bson.M, bdel []string) (string, []interface{}) {
+func (dbobj PGSQLDB) decodeForUpdate(bdoc map[string]interface{}, bdel []string) (string, []interface{}) {
 	values := make([]interface{}, 0)
 	fields := ""
 
 	if bdoc != nil {
-		/*
-			switch t := *bdoc.(type) {
-			default:
-				fmt.Printf("Type is %T\n", t)
-			}
-		*/
 
-		for idx, val := range *bdoc {
+		for idx, val := range bdoc {
 			values = append(values, val)
 			if len(fields) == 0 {
 				fields = dbobj.escapeName(idx) + "=$1"
@@ -293,7 +258,7 @@ func (dbobj PGSQLDB) Exec(q string) error {
 }
 
 // CreateRecordInTable creates new record
-func (dbobj PGSQLDB) CreateRecordInTable(tbl string, data interface{}) (int, error) {
+func (dbobj PGSQLDB) CreateRecordInTable(tbl string, data map[string]interface{}) (int, error) {
 	fields, values := dbobj.decodeFieldsValues(data)
 	valuesInQ := "$1"
 	for idx := range values {
@@ -320,7 +285,7 @@ func (dbobj PGSQLDB) CreateRecordInTable(tbl string, data interface{}) (int, err
 }
 
 // CreateRecord creates new record
-func (dbobj PGSQLDB) CreateRecord(t Tbl, data interface{}) (int, error) {
+func (dbobj PGSQLDB) CreateRecord(t Tbl, data map[string]interface{}) (int, error) {
 	//if reflect.TypeOf(value) == reflect.TypeOf("string")
 	tbl := GetTable(t)
 	return dbobj.CreateRecordInTable(tbl, data)
@@ -374,21 +339,21 @@ func (dbobj PGSQLDB) CountRecords(t Tbl, keyName string, keyValue string) (int64
 }
 
 // UpdateRecord updates database record
-func (dbobj PGSQLDB) UpdateRecord(t Tbl, keyName string, keyValue string, bdoc *bson.M) (int64, error) {
+func (dbobj PGSQLDB) UpdateRecord(t Tbl, keyName string, keyValue string, bdoc map[string]interface{}) (int64, error) {
 	table := GetTable(t)
 	filter := dbobj.escapeName(keyName) + "='" + keyValue + "'"
 	return dbobj.updateRecordInTableDo(table, filter, bdoc, nil)
 }
 
 // UpdateRecordInTable updates database record
-func (dbobj PGSQLDB) UpdateRecordInTable(table string, keyName string, keyValue string, bdoc *bson.M) (int64, error) {
+func (dbobj PGSQLDB) UpdateRecordInTable(table string, keyName string, keyValue string, bdoc map[string]interface{}) (int64, error) {
 	filter := dbobj.escapeName(keyName) + "='" + keyValue + "'"
 	return dbobj.updateRecordInTableDo(table, filter, bdoc, nil)
 }
 
 // UpdateRecord2 updates database record
 func (dbobj PGSQLDB) UpdateRecord2(t Tbl, keyName string, keyValue string,
-	keyName2 string, keyValue2 string, bdoc *bson.M, bdel []string) (int64, error) {
+	keyName2 string, keyValue2 string, bdoc map[string]interface{}, bdel []string) (int64, error) {
 	table := GetTable(t)
 	filter := dbobj.escapeName(keyName) + "='" + keyValue + "' AND " +
 		dbobj.escapeName(keyName2) + "='" + keyValue2 + "'"
@@ -397,13 +362,13 @@ func (dbobj PGSQLDB) UpdateRecord2(t Tbl, keyName string, keyValue string,
 
 // UpdateRecordInTable2 updates database record
 func (dbobj PGSQLDB) UpdateRecordInTable2(table string, keyName string,
-	keyValue string, keyName2 string, keyValue2 string, bdoc *bson.M, bdel []string) (int64, error) {
+	keyValue string, keyName2 string, keyValue2 string, bdoc map[string]interface{}, bdel []string) (int64, error) {
 	filter := dbobj.escapeName(keyName) + "='" + keyValue + "' AND " +
 		dbobj.escapeName(keyName2) + "='" + keyValue2 + "'"
 	return dbobj.updateRecordInTableDo(table, filter, bdoc, bdel)
 }
 
-func (dbobj PGSQLDB) updateRecordInTableDo(table string, filter string, bdoc *bson.M, bdel []string) (int64, error) {
+func (dbobj PGSQLDB) updateRecordInTableDo(table string, filter string, bdoc map[string]interface{}, bdel []string) (int64, error) {
 	op, values := dbobj.decodeForUpdate(bdoc, bdel)
 	q := "update " + table + " SET " + op + " WHERE " + filter
 	//fmt.Printf("q: %s\n", q)
@@ -425,7 +390,7 @@ func (dbobj PGSQLDB) updateRecordInTableDo(table string, filter string, bdoc *bs
 }
 
 // Lookup record by multiple fields
-func (dbobj PGSQLDB) LookupRecord(t Tbl, row bson.M) (bson.M, error) {
+func (dbobj PGSQLDB) LookupRecord(t Tbl, row map[string]interface{}) (map[string]interface{}, error) {
 	table := GetTable(t)
 	q := "select * from " + table + " WHERE "
 	num := 1
@@ -442,7 +407,7 @@ func (dbobj PGSQLDB) LookupRecord(t Tbl, row bson.M) (bson.M, error) {
 }
 
 // GetRecord returns specific record from database
-func (dbobj PGSQLDB) GetRecord(t Tbl, keyName string, keyValue string) (bson.M, error) {
+func (dbobj PGSQLDB) GetRecord(t Tbl, keyName string, keyValue string) (map[string]interface{}, error) {
 	table := GetTable(t)
 	q := "select * from " + table + " WHERE " + dbobj.escapeName(keyName) + "=$1"
 	values := make([]interface{}, 0)
@@ -451,7 +416,7 @@ func (dbobj PGSQLDB) GetRecord(t Tbl, keyName string, keyValue string) (bson.M, 
 }
 
 // GetRecordFromTable returns specific record from database
-func (dbobj PGSQLDB) GetRecordFromTable(table string, keyName string, keyValue string) (bson.M, error) {
+func (dbobj PGSQLDB) GetRecordFromTable(table string, keyName string, keyValue string) (map[string]interface{}, error) {
 	q := "select * from " + table + " WHERE " + dbobj.escapeName(keyName) + "=$1"
 	values := make([]interface{}, 0)
 	values = append(values, keyValue)
@@ -460,7 +425,7 @@ func (dbobj PGSQLDB) GetRecordFromTable(table string, keyName string, keyValue s
 
 // GetRecord2  returns specific record from database
 func (dbobj PGSQLDB) GetRecord2(t Tbl, keyName string, keyValue string,
-	keyName2 string, keyValue2 string) (bson.M, error) {
+	keyName2 string, keyValue2 string) (map[string]interface{}, error) {
 	table := GetTable(t)
 	q := "select * from " + table + " WHERE " + dbobj.escapeName(keyName) + "=$1 AND " +
 		dbobj.escapeName(keyName2) + "=$2"
@@ -470,7 +435,7 @@ func (dbobj PGSQLDB) GetRecord2(t Tbl, keyName string, keyValue string,
 	return dbobj.getOneRecord(q, values)
 }
 
-func (dbobj PGSQLDB) getOneRecord(q string, values []interface{}) (bson.M, error) {
+func (dbobj PGSQLDB) getOneRecord(q string, values []interface{}) (map[string]interface{}, error) {
 	//fmt.Printf("query: %s\n", q)
 
 	tx, err := dbobj.db.Begin()
@@ -503,7 +468,7 @@ func (dbobj PGSQLDB) getOneRecord(q string, values []interface{}) (bson.M, error
 		return nil, err
 	}
 	//pointers := make([]interface{}, len(columnNames))
-	recBson := bson.M{}
+	recBson := map[string]interface{}{}
 	columnPointers := make([]interface{}, len(columnNames))
 	//for i, _ := range columnNames {
 	//		columnPointers[i] = new(interface{})

@@ -139,7 +139,7 @@ func (e mainEnv) userReqGet(w http.ResponseWriter, r *http.Request, ps httproute
 	}
 	if value, ok := requestInfo["change"]; ok {
 		change := value.(string)
-		//recBson := bson.M{}
+		//recBson := map[string]interface{}{}
 		if len(change) > 0 {
 			change2, _ := e.db.userDecrypt(userBSON, change)
 			//log.Printf("change: %s", change2)
@@ -200,7 +200,7 @@ func (e mainEnv) userReqApprove(w http.ResponseWriter, r *http.Request, ps httpr
 	}
 	if value, ok := requestInfo["change"]; ok {
 		change := value.(string)
-		//recBson := bson.M{}
+		//recBson := map[string]interface{}{}
 		if len(change) > 0 {
 			change2, _ := e.db.userDecrypt(userBSON, change)
 			//log.Printf("change: %s", change2)

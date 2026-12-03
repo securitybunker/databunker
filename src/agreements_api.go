@@ -8,7 +8,6 @@ import (
 
 	"github.com/julienschmidt/httprouter"
 	"github.com/securitybunker/databunker/src/utils"
-	//"go.mongodb.org/mongo-driver/bson"
 )
 
 func (e mainEnv) agreementAccept(w http.ResponseWriter, r *http.Request, ps httprouter.Params) {
@@ -306,7 +305,7 @@ func (e mainEnv) consentUserRecord(w http.ResponseWriter, r *http.Request, ps ht
 		return
 	}
 	userTOKEN := identity
-	var userBson bson.M
+	var userBson map[string]interface{}
 	if mode == "token" {
 		if EnforceUUID(w, identity, event) == false {
 			return

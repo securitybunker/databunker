@@ -7,7 +7,6 @@ import (
 
 	"github.com/securitybunker/databunker/src/storage"
 	"github.com/securitybunker/databunker/src/utils"
-	"go.mongodb.org/mongo-driver/bson"
 )
 
 type agreement struct {
@@ -29,7 +28,7 @@ func (dbobj dbcon) acceptAgreement(userTOKEN string, mode string, identity strin
 	status string, agreementmethod string, referencecode string, lastmodifiedby string,
 	starttime int32, endtime int32) (bool, error) {
 	now := int32(time.Now().Unix())
-	bdoc := bson.M{}
+	bdoc := map[string]interface{}{}
 	bdoc["when"] = now
 	bdoc["status"] = status
 	bdoc["starttime"] = starttime
@@ -56,7 +55,7 @@ func (dbobj dbcon) acceptAgreement(userTOKEN string, mode string, identity strin
 			return false, err
 		}
 		if raw != nil {
-			dbobj.store.UpdateRecord2(storage.TblName.Agreements, "token", userTOKEN, "brief", brief, &bdoc, nil)
+			dbobj.store.UpdateRecord2(storage.TblName.Agreements, "token", userTOKEN, "brief", brief, bdoc, nil)
 			if status != raw["status"].(string) {
 				// status changed
 				return true, nil
@@ -72,7 +71,7 @@ func (dbobj dbcon) acceptAgreement(userTOKEN string, mode string, identity strin
 			}
 			if raw != nil {
 				bdoc["who"] = encIdentity
-				dbobj.store.UpdateRecord2(storage.TblName.Agreements, "who", lookupValue, "brief", brief, &bdoc, nil)
+				dbobj.store.UpdateRecord2(storage.TblName.Agreements, "who", lookupValue, "brief", brief, bdoc, nil)
 				if status != raw["status"].(string) {
 					// status changed
 					return true, nil
@@ -92,7 +91,7 @@ func (dbobj dbcon) acceptAgreement(userTOKEN string, mode string, identity strin
 		bdoc["agreementmethod"] = "api"
 	}
 	// in any case - insert record
-	_, err := dbobj.store.CreateRecord(storage.TblName.Agreements, &bdoc)
+	_, err := dbobj.store.CreateRecord(storage.TblName.Agreements, bdoc)
 	if err != nil {
 		log.Printf("Error to insert record: %s\n", err)
 		return false, err
@@ -106,11 +105,11 @@ func (dbobj dbcon) linkAgreementRecords(userTOKEN string, identity string) error
 	if err != nil {
 		return err
 	}
-	bdoc := bson.M{}
+	bdoc := map[string]interface{}{}
 	bdoc["token"] = userTOKEN
 	bdoc["who"] = lookupValues[0]
 	for _, lookupValue := range lookupValues {
-		if _, err = dbobj.store.UpdateRecord(storage.TblName.Agreements, "who", lookupValue, &bdoc); err != nil {
+		if _, err = dbobj.store.UpdateRecord(storage.TblName.Agreements, "who", lookupValue, bdoc); err != nil {
 			log.Printf("db error: %s", err)
 			return err
 		}
@@ -131,7 +130,7 @@ func (dbobj dbcon) withdrawAgreement(userTOKEN string, brief string, mode string
 		}
 		encIdentity = lookupValues[0]
 	}
-	bdoc := bson.M{}
+	bdoc := map[string]interface{}{}
 	bdoc["when"] = now
 	bdoc["mode"] = mode
 	bdoc["who"] = encIdentity
@@ -139,10 +138,10 @@ func (dbobj dbcon) withdrawAgreement(userTOKEN string, brief string, mode string
 	bdoc["status"] = "no"
 	bdoc["lastmodifiedby"] = lastmodifiedby
 	if len(userTOKEN) > 0 {
-		dbobj.store.UpdateRecord2(storage.TblName.Agreements, "token", userTOKEN, "brief", brief, &bdoc, nil)
+		dbobj.store.UpdateRecord2(storage.TblName.Agreements, "token", userTOKEN, "brief", brief, bdoc, nil)
 	} else if len(identity) > 0 {
 		for _, lookupValue := range lookupValues {
-			dbobj.store.UpdateRecord2(storage.TblName.Agreements, "who", lookupValue, "brief", brief, &bdoc, nil)
+			dbobj.store.UpdateRecord2(storage.TblName.Agreements, "who", lookupValue, "brief", brief, bdoc, nil)
 		}
 	}
 	return nil
@@ -233,7 +232,7 @@ func (dbobj dbcon) expireAgreementRecords(notifyURL string) error {
 	for _, rec := range records {
 		now := int32(time.Now().Unix())
 		// update date, status
-		bdoc := bson.M{}
+		bdoc := map[string]interface{}{}
 		bdoc["when"] = now
 		bdoc["status"] = "expired"
 		userTOKEN := utils.GetUuidString(rec["token"])
@@ -241,11 +240,11 @@ func (dbobj dbcon) expireAgreementRecords(notifyURL string) error {
 		log.Printf("This agreement record is expired: %s - %s\n", userTOKEN, brief)
 		if len(userTOKEN) > 0 {
 			log.Printf("%s %s\n", userTOKEN, brief)
-			dbobj.store.UpdateRecord2(storage.TblName.Agreements, "token", userTOKEN, "brief", brief, &bdoc, nil)
+			dbobj.store.UpdateRecord2(storage.TblName.Agreements, "token", userTOKEN, "brief", brief, bdoc, nil)
 			notifyConsentChange(notifyURL, brief, "expired", "token", userTOKEN)
 		} else {
 			encIdentity := rec["who"].(string)
-			dbobj.store.UpdateRecord2(storage.TblName.Agreements, "who", encIdentity, "brief", brief, &bdoc, nil)
+			dbobj.store.UpdateRecord2(storage.TblName.Agreements, "who", encIdentity, "brief", brief, bdoc, nil)
 			identity, _ := utils.BasicStringDecrypt2(encIdentity, dbobj.masterKey, dbobj.GetCode())
 			notifyConsentChange(notifyURL, brief, "expired", rec["mode"].(string), identity)
 		}
