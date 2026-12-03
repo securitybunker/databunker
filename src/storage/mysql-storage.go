@@ -198,32 +198,16 @@ func (dbobj MySQLDB) escapeName(name string) string {
 	return name
 }
 
-func (dbobj MySQLDB) decodeFieldsValues(data interface{}) (string, []interface{}) {
+func (dbobj MySQLDB) decodeFieldsValues(data map[string]interface{}) (string, []interface{}) {
 	fields := ""
 	values := make([]interface{}, 0)
-
-	switch t := data.(type) {
-	case *map[string]interface{}:
-		for idx, val := range *data.(*map[string]interface{}) {
-			if len(fields) == 0 {
-				fields = dbobj.escapeName(idx)
-			} else {
-				fields = fields + "," + dbobj.escapeName(idx)
-			}
-			values = append(values, val)
+	for idx, val := range data {
+		if len(fields) == 0 {
+			fields = dbobj.escapeName(idx)
+		} else {
+			fields = fields + "," + dbobj.escapeName(idx)
 		}
-	case map[string]interface{}:
-		//fmt.Println("decodeFieldsValues format is: map[string]interface{}")
-		for idx, val := range data.(map[string]interface{}) {
-			if len(fields) == 0 {
-				fields = dbobj.escapeName(idx)
-			} else {
-				fields = fields + "," + dbobj.escapeName(idx)
-			}
-			values = append(values, val)
-		}
-	default:
-		fmt.Printf("XXXXXX wrong type: %T\n", t)
+		values = append(values, val)
 	}
 	return fields, values
 }
@@ -242,19 +226,13 @@ func (dbobj MySQLDB) decodeForCleanup(bdel []string) string {
 	return fields
 }
 
-func (dbobj MySQLDB) decodeForUpdate(bdoc *map[string]interface{}, bdel []string) (string, []interface{}) {
+func (dbobj MySQLDB) decodeForUpdate(bdoc map[string]interface{}, bdel []string) (string, []interface{}) {
 	values := make([]interface{}, 0)
 	fields := ""
 
 	if bdoc != nil {
-		/*
-			switch t := *bdoc.(type) {
-			default:
-				fmt.Printf("Type is %T\n", t)
-			}
-		*/
 
-		for idx, val := range *bdoc {
+		for idx, val := range bdoc {
 			values = append(values, val)
 			if len(fields) == 0 {
 				fields = dbobj.escapeName(idx) + "=?"
@@ -282,7 +260,7 @@ func (dbobj MySQLDB) Exec(q string) error {
 }
 
 // CreateRecordInTable creates new record
-func (dbobj MySQLDB) CreateRecordInTable(tbl string, data interface{}) (int, error) {
+func (dbobj MySQLDB) CreateRecordInTable(tbl string, data map[string]interface{}) (int, error) {
 	fields, values := dbobj.decodeFieldsValues(data)
 	valuesInQ := "?"
 	for idx := range values {
@@ -309,7 +287,7 @@ func (dbobj MySQLDB) CreateRecordInTable(tbl string, data interface{}) (int, err
 }
 
 // CreateRecord creates new record
-func (dbobj MySQLDB) CreateRecord(t Tbl, data interface{}) (int, error) {
+func (dbobj MySQLDB) CreateRecord(t Tbl, data map[string]interface{}) (int, error) {
 	//if reflect.TypeOf(value) == reflect.TypeOf("string")
 	tbl := GetTable(t)
 	return dbobj.CreateRecordInTable(tbl, data)
@@ -363,21 +341,21 @@ func (dbobj MySQLDB) CountRecords(t Tbl, keyName string, keyValue string) (int64
 }
 
 // UpdateRecord updates database record
-func (dbobj MySQLDB) UpdateRecord(t Tbl, keyName string, keyValue string, bdoc *map[string]interface{}) (int64, error) {
+func (dbobj MySQLDB) UpdateRecord(t Tbl, keyName string, keyValue string, bdoc map[string]interface{}) (int64, error) {
 	table := GetTable(t)
 	filter := dbobj.escapeName(keyName) + "=\"" + keyValue + "\""
 	return dbobj.updateRecordInTableDo(table, filter, bdoc, nil)
 }
 
 // UpdateRecordInTable updates database record
-func (dbobj MySQLDB) UpdateRecordInTable(table string, keyName string, keyValue string, bdoc *map[string]interface{}) (int64, error) {
+func (dbobj MySQLDB) UpdateRecordInTable(table string, keyName string, keyValue string, bdoc map[string]interface{}) (int64, error) {
 	filter := dbobj.escapeName(keyName) + "=\"" + keyValue + "\""
 	return dbobj.updateRecordInTableDo(table, filter, bdoc, nil)
 }
 
 // UpdateRecord2 updates database record
 func (dbobj MySQLDB) UpdateRecord2(t Tbl, keyName string, keyValue string,
-	keyName2 string, keyValue2 string, bdoc *map[string]interface{}, bdel []string) (int64, error) {
+	keyName2 string, keyValue2 string, bdoc map[string]interface{}, bdel []string) (int64, error) {
 	table := GetTable(t)
 	filter := dbobj.escapeName(keyName) + "=\"" + keyValue + "\" AND " +
 		dbobj.escapeName(keyName2) + "=\"" + keyValue2 + "\""
@@ -386,13 +364,13 @@ func (dbobj MySQLDB) UpdateRecord2(t Tbl, keyName string, keyValue string,
 
 // UpdateRecordInTable2 updates database record
 func (dbobj MySQLDB) UpdateRecordInTable2(table string, keyName string,
-	keyValue string, keyName2 string, keyValue2 string, bdoc *map[string]interface{}, bdel []string) (int64, error) {
+	keyValue string, keyName2 string, keyValue2 string, bdoc map[string]interface{}, bdel []string) (int64, error) {
 	filter := dbobj.escapeName(keyName) + "=\"" + keyValue + "\" AND " +
 		dbobj.escapeName(keyName2) + "=\"" + keyValue2 + "\""
 	return dbobj.updateRecordInTableDo(table, filter, bdoc, bdel)
 }
 
-func (dbobj MySQLDB) updateRecordInTableDo(table string, filter string, bdoc *map[string]interface{}, bdel []string) (int64, error) {
+func (dbobj MySQLDB) updateRecordInTableDo(table string, filter string, bdoc map[string]interface{}, bdel []string) (int64, error) {
 	op, values := dbobj.decodeForUpdate(bdoc, bdel)
 	q := "update " + table + " SET " + op + " WHERE " + filter
 	//fmt.Printf("q: %s\n", q)
