@@ -27,25 +27,25 @@
     var token = window.localStorage.getItem('token');
     function displayTargetObject(target, row, index) {
       if (row.mode) {
-        return '(' + row.mode + ') ' + target;
+        return '(' + escapeHtml(row.mode) + ') ' + escapeHtml(target);
       }
-      return target;
+      return escapeHtml(target);
     }
     function displayActivity(action, row, index) {
       var info = '';
       if (row.brief) {
-        info = '(' + row.brief + ') ';
+        info = '(' + escapeHtml(row.brief) + ') ';
       }
       if (row.app) {
-        info = '(' + row.app + ') ';
+        info = '(' + escapeHtml(row.app) + ') ';
       }
       result = '';
       if (row.status && row.status == "open") {
-        result = '<i class="fas fa-question"></i>&nbsp;' + info + action;
+        result = '<i class="fas fa-question"></i>&nbsp;' + info + escapeHtml(action);
       } else if (row.status && row.status == "canceled") {
-        result = '<i class="fas fa-times"></i>&nbsp;' + info + action;
+        result = '<i class="fas fa-times"></i>&nbsp;' + info + escapeHtml(action);
       } else {
-        result = '<i class="fas fa-check"></i>&nbsp;' + info + action;
+        result = '<i class="fas fa-check"></i>&nbsp;' + info + escapeHtml(action);
       }
       return result;
     }
@@ -87,7 +87,6 @@
         if (xhr0.status === 200) {
           var data = JSON.parse(xhr0.responseText);
           if (data.status == "ok") {
-		  	console.log("aaaa", data)
             var d = JSON.stringify(data, null, 4);
             setTimeout(function () {
               if (data["original"] && data["change"]) {
@@ -98,7 +97,7 @@
                 $('#drilldown').html(code);
                 jdd.compare(data["original"], data["change"]);
 	          } else {
-	            $('#drilldown').html('<pre><code class="json">' + d + '</code></pre>');
+	            $('#drilldown').html('<pre><code class="json">' + escapeHtml(d) + '</code></pre>');
                 document.querySelectorAll('pre code').forEach((block) => {
                   hljs.highlightBlock(block);
                 });
@@ -198,8 +197,8 @@
             <tr>
               <th scope="col-4" data-field="action" data-formatter="displayActivity">Request name</th>
               <th scope="col-2" data-field="when" data-formatter="dateFormat">Time</th>
-              <th scope="col-2" data-field="status">Status</th>
-	      <th scope="col-2" data-field="reason">Info</th>
+              <th scope="col-2" data-field="status" data-formatter="escapeHtml">Status</th>
+	      <th scope="col-2" data-field="reason" data-formatter="escapeHtml">Info</th>
               <th scope="col-2" data-field="rtoken" data-formatter="displayDrillDownLink">Actions</th>
             </tr>
           </thead>

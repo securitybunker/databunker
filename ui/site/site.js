@@ -57,10 +57,20 @@ function dateFormat(value, row, index) {
   return f_date;
 }
 
+// escapeHtml makes a value safe to insert as HTML text or inside a quoted attribute.
+function escapeHtml(value) {
+  if (value === undefined || value === null) {
+    return value;
+  }
+  const entities = {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;", "`": "&#96;"};
+  return String(value).replace(/[&<>"'`]/g, (c) => entities[c]);
+}
+
 function shortString(value, row, index) {
   if (!value) {
     return "N/A";
   }
+  value = escapeHtml(value);
   return "<span title='" + value + "' class='shortstring'>" + value + "</span>";
 }
 
@@ -170,7 +180,7 @@ function showError(msg) {
   if (st) {
     st.innerHTML = `<div class="alert alert-warning" id="error-alert">`+
       `<button type="button" class="close" data-dismiss="alert">x</button>`+
-      `<strong>Error! </strong> `+msg+`</div>`;
+      `<strong>Error! </strong> `+escapeHtml(msg)+`</div>`;
     $("#success-alert").fadeTo(2000, 500).fadeOut(500);
   }
 }

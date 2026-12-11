@@ -28,20 +28,20 @@
     var xtoken = window.localStorage.getItem('xtoken');
     function displayTargetObject(target, row, index) {
       if (row.mode) {
-        return '(' + row.mode + ') ' + target;
+        return '(' + escapeHtml(row.mode) + ') ' + escapeHtml(target);
       }
-      return target;
+      return escapeHtml(target);
     }
     function displayActivity(title, row, index) {
       var app = '';
       if (row.app) {
-        app = '(' + row.app + ') ';
+        app = '(' + escapeHtml(row.app) + ') ';
       }
       result = '';
       if (row.status && row.status == "ok") {
-        result = '<i class="fas fa-check"></i>&nbsp;' + app + title;
+        result = '<i class="fas fa-check"></i>&nbsp;' + app + escapeHtml(title);
       } else {
-        result = '<i class="fas fa-times"></i>&nbsp;' + app + title;
+        result = '<i class="fas fa-times"></i>&nbsp;' + app + escapeHtml(title);
       }
       if (row.msg) {
         if (row.status && row.status == "ok") {
@@ -82,7 +82,7 @@
                 $('#drilldown').html(code);
                 jdd.compare(data["before"], data["after"]);
 	          } else {
-	            $('#drilldown').html('<pre><code class="json">' + d + '</code></pre>');
+	            $('#drilldown').html('<pre><code class="json">' + escapeHtml(d) + '</code></pre>');
                 document.querySelectorAll('pre code').forEach((block) => {
                   hljs.highlightBlock(block);
                 });

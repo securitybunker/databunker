@@ -109,7 +109,7 @@ var jdd = {
                      */
                     jdd.diffs.push(jdd.generateDiff(config1, jdd.generatePath(config1),
                         config2, jdd.generatePath(config2),
-                        'Missing property <code>' + key + '</code> from the object on the right side', jdd.MISSING));
+                        'Missing property <code>' + escapeHtml(key) + '</code> from the object on the right side', jdd.MISSING));
                 } else {
                     config2.currentPath.push(key);
 
@@ -135,7 +135,7 @@ var jdd = {
                 if (!data1.hasOwnProperty(key)) {
                     jdd.diffs.push(jdd.generateDiff(config1, jdd.generatePath(config1),
                         config2, jdd.generatePath(config2, key),
-                        'Missing property <code>' + key + '</code> from the object on the left side', jdd.MISSING));
+                        'Missing property <code>' + escapeHtml(key) + '</code> from the object on the left side', jdd.MISSING));
                 }
             }
         }

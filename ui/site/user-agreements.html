@@ -100,14 +100,14 @@ function prepareRow(row) {
     d = d + 'Expired at: ' + dateFormat(row.endtime) + '</br/>';
   }
   d = d + '</div>';
-  var info = '<div class="col-6"><strong>Consent: ' + msg + '</strong><br/>';
-  info = info + '<small>Last identity: ' + row.who + ' (' + row.mode + ')</small><br/>';
-  info = info + '<small>Lawful basis: ' + row.lawfulbasis + ' (' + row.consentmethod + ')</small><br/>';
+  var info = '<div class="col-6"><strong>Consent: ' + escapeHtml(msg) + '</strong><br/>';
+  info = info + '<small>Last identity: ' + escapeHtml(row.who) + ' (' + escapeHtml(row.mode) + ')</small><br/>';
+  info = info + '<small>Lawful basis: ' + escapeHtml(row.lawfulbasis) + ' (' + escapeHtml(row.consentmethod) + ')</small><br/>';
   if (row.referencecode) {
-    info = info + '<small>Reference method: ' + row.referencecode + '</small><br/>';
+    info = info + '<small>Reference method: ' + escapeHtml(row.referencecode) + '</small><br/>';
   }
   if (row.freetext) {
-    info = info + '<small>Additional info: ' + row.freetext + '</small><br/>';
+    info = info + '<small>Additional info: ' + escapeHtml(row.freetext) + '</small><br/>';
   }
   info = info + '</div>'
   var withdraw = "<a href=\"javascript:confirmWithdrawal('" + row.brief + "');\">Withdraw</a>";
@@ -116,7 +116,7 @@ function prepareRow(row) {
   if (row.status != 'yes') {
     op = accept;
   }
-  var status = '<div class="col-3"><center>Consent Given: ' + row.status + '</br>' + op + '</center></div>'
+  var status = '<div class="col-3"><center>Consent Given: ' + escapeHtml(row.status) + '</br>' + op + '</center></div>'
   return start + d + info + status + '</div>';
 }
 
