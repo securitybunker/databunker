@@ -48,7 +48,7 @@ if (conf["custom_css_link"]) {
             if (data.status == "ok") {
                 $('#msg').text("Data fetched.");
                 var d = JSON.stringify(data.data, null, 4);
-                $('#data').append('<code class="json">' + d + '</code>');
+                $('#data').append('<code class="json">' + escapeHtml(d) + '</code>');
                 document.querySelectorAll('pre code').forEach((block) => {
                     hljs.highlightBlock(block);
                 });

@@ -320,7 +320,12 @@ func (e mainEnv) setupRouter() *httprouter.Router {
 				w.Header().Set("Content-Type", "text/html; charset=utf-8")
 			}
 			// next step: https://www.sanarias.com/blog/115LearningHTTPcachinginGo
-			w.Header().Set("Cache-Control", "public, max-age=7776000")
+			// pages and scripts must not be served stale after an upgrade
+			if strings.HasSuffix(fname, ".html") || strings.HasSuffix(fname, ".js") {
+				w.Header().Set("Cache-Control", "no-cache")
+			} else {
+				w.Header().Set("Cache-Control", "public, max-age=7776000")
+			}
 			w.WriteHeader(200)
 			if strings.HasSuffix(r.URL.Path, ".js") || strings.HasSuffix(r.URL.Path, ".html") {
 				if bytes.Contains(data, []byte("%IPCOUNTRY%")) {
