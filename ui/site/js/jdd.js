@@ -15,6 +15,10 @@
  * limitations under the License.
  *
  ******************************************************************************/
+/*
+ * Local copy of https://github.com/zgrossbart/jdd, trimmed to jdd.compare and
+ * patched: diff messages escape key names. Do not replace with upstream as is.
+ */
 'use strict';
 
 // utilites
@@ -448,10 +452,10 @@ var jdd = {
      */
     unescapeString: function (val) {
         if (val) {
-            return val.replace('\\', '\\\\')    // Single slashes need to be replaced first
+            return val.replace(/\\/g, '\\\\')    // Single slashes need to be replaced first
                 .replace(/\"/g, '\\"')     // Then double quotes
                 .replace(/\n/g, '\\n')     // New lines
-                .replace('\b', '\\b')      // Backspace
+                .replace(/[\b]/g, '\\b')    // Backspace
                 .replace(/\f/g, '\\f')     // Formfeed
                 .replace(/\r/g, '\\r')     // Carriage return
                 .replace(/\t/g, '\\t');    // Horizontal tabs
@@ -875,13 +879,6 @@ var jdd = {
             jdd.updateButtonStyles();
         }
         $('body').removeClass('progress');
-    },
-
-    getParameterByName: function (name) {
-        name = name.replace(/[\[]/, '\\[').replace(/[\]]/, '\\]');
-        var regex = new RegExp('[\\?&]' + name + '=([^&#]*)'),
-            results = regex.exec(location.search);
-        return results === null ? '' : decodeURIComponent(results[1].replace(/\+/g, ' '));
     }
 };
 
