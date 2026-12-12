@@ -7,14 +7,12 @@
     <title>Data Bunker Login</title>
     <script src="site.js"></script>
     <link rel="stylesheet" href="css/bootstrap.min.css">
-    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.6.3/css/all.css"
-        integrity="sha384-UHRtZLI+pbxtHCWp1t77Bi1L4ZtiqrqD80Kn4Z8NTSRyMA2Fd33n5dQ8lWUE00s/" crossorigin="anonymous">
+    <link rel="stylesheet" href="css/fontawesome.min.css">
     <link rel="stylesheet" href="style.css">
     <script src="js/jquery.min.js"></script>
     <script src="js/bootstrap.bundle.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.15.10/highlight.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.15.10/languages/json.min.js"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.15.10/styles/a11y-dark.min.css">
+    <script src="js/highlight.min.js"></script>
+    <link rel="stylesheet" href="css/a11y-dark.min.css">
 <script>
 conf = loadUIConfiguration();
 if (conf["custom_css_link"]) {
@@ -50,7 +48,7 @@ if (conf["custom_css_link"]) {
                 var d = JSON.stringify(data.data, null, 4);
                 $('#data').append('<code class="json">' + escapeHtml(d) + '</code>');
                 document.querySelectorAll('pre code').forEach((block) => {
-                    hljs.highlightBlock(block);
+                    hljs.highlightElement(block);
                 });
             } else {
                 alert("error");

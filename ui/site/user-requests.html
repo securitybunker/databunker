@@ -6,8 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
   <title>Data Bunker - list user requests</title>
   <link rel="stylesheet" href="css/bootstrap.min.css">
-  <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.6.3/css/all.css"
-    integrity="sha384-UHRtZLI+pbxtHCWp1t77Bi1L4ZtiqrqD80Kn4Z8NTSRyMA2Fd33n5dQ8lWUE00s/" crossorigin="anonymous">
+  <link rel="stylesheet" href="css/fontawesome.min.css">
   <link rel="stylesheet" href="css/bootstrap-table.min.css">
   <link rel="stylesheet" href="style.css">
 
@@ -18,9 +17,8 @@
   <script src="js/jdd.js" type="text/javascript" charset="utf-8"></script>
   <link rel="stylesheet" href="css/jdd.css">
   
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.15.10/highlight.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.15.10/languages/json.min.js"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.15.10/styles/a11y-dark.min.css">
+  <script src="js/highlight.min.js"></script>
+  <link rel="stylesheet" href="css/a11y-dark.min.css">
 
   <script>
     var xtoken = window.localStorage.getItem('xtoken');
@@ -99,7 +97,7 @@
 	          } else {
 	            $('#drilldown').html('<pre><code class="json">' + escapeHtml(d) + '</code></pre>');
                 document.querySelectorAll('pre code').forEach((block) => {
-                  hljs.highlightBlock(block);
+                  hljs.highlightElement(block);
                 });
               }
             }, 300);

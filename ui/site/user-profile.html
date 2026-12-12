@@ -12,9 +12,9 @@
 
     <script src="js/jquery.min.js"></script>
     <script src="js/bootstrap.bundle.min.js"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/jsoneditor/7.0.4/jsoneditor.min.css" rel="stylesheet"
+    <link href="css/jsoneditor.min.css" rel="stylesheet"
         type="text/css">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jsoneditor/7.0.4/jsoneditor.min.js"></script>
+    <script src="js/jsoneditor.min.js"></script>
 <script>
 conf = loadUIConfiguration();
 if (conf["custom_css_link"]) {
@@ -200,7 +200,7 @@ if (conf["custom_css_link"]) {
                     var d = JSON.stringify(data.data, null, 4);
                     $('#data').append('<code class="json">' + d + '</code>');
                     document.querySelectorAll('pre code').forEach((block) => {
-                        hljs.highlightBlock(block);
+                        hljs.highlightElement(block);
                     });
                     */
                 }
