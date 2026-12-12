@@ -26,11 +26,15 @@ func (e mainEnv) cookieSettings(w http.ResponseWriter, r *http.Request, ps httpr
 		ReturnError(w, r, "Internal error", 405, err, nil)
 		return
 	}
-	resultUIConfJSON, _ := json.Marshal(e.conf.UI)
-	finalJSON := fmt.Sprintf(`{"status":"ok","ui":%s,"rows":%s,"scripts":%s}`, resultUIConfJSON, resultJSON, scriptsJSON)
+	finalJSON, _ := json.Marshal(map[string]interface{}{
+		"status":  "ok",
+		"ui":      e.conf.UI,
+		"rows":    json.RawMessage(resultJSON),
+		"scripts": json.RawMessage(scriptsJSON),
+	})
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
-	w.Write([]byte(finalJSON))
+	w.Write(finalJSON)
 }
 
 func (e mainEnv) configurationDump(w http.ResponseWriter, r *http.Request, ps httprouter.Params) {
