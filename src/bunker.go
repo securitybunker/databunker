@@ -132,7 +132,6 @@ func prometheusHandler() http.Handler {
 
 // metrics API call
 func (e mainEnv) metrics(w http.ResponseWriter, r *http.Request, ps httprouter.Params) {
-	log.Printf("/metrics\n")
 	//w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(200)
 	//log.Fprintf(w, `{"status":"ok","apps":%q}`, result)
