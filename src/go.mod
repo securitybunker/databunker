@@ -18,13 +18,13 @@ require (
 	//      github.com/securitybunker/databunker/src/storage v0.0.0
 	//      github.com/securitybunker/databunker/src/utils v0.0.0
 	github.com/securitybunker/jsonschema v0.2.1-0.20201128224651-d77c1a3cb787
-	github.com/tidwall/gjson v1.20.7
+	github.com/tidwall/gjson v1.21.3
 	gopkg.in/yaml.v2 v2.4.0
 )
 
 require (
-	github.com/securitybunker/databunker/src/storage v0.0.0-20261203122310-4457a3cc563b
-	github.com/securitybunker/databunker/src/utils v0.0.0-20261203122310-4457a3cc563b
+	github.com/securitybunker/databunker/src/storage v0.0.0-20261212183634-081fbec86bbb
+	github.com/securitybunker/databunker/src/utils v0.0.0-20261212183634-081fbec86bbb
 )
 
 require (
@@ -42,7 +42,7 @@ require (
 	github.com/lib/pq v1.12.3 // indirect
 	github.com/mattn/go-isatty v0.0.24 // indirect
 	github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822 // indirect
-	github.com/ncruces/go-strftime v1.2.0 // indirect
+	github.com/ncruces/go-strftime v1.2.1 // indirect
 	github.com/oschwald/maxminddb-golang v1.13.1 // indirect
 	github.com/pandatix/go-abnf v0.5.5 // indirect
 	github.com/prometheus/client_model v0.6.3 // indirect
@@ -54,12 +54,12 @@ require (
 	github.com/tidwall/pretty v1.3.1 // indirect
 	github.com/ttacon/builder v0.0.0-20170518171403-c099f663e1c2 // indirect
 	github.com/ttacon/libphonenumber v1.2.1 // indirect
-	golang.org/x/image v0.48.0 // indirect
-	golang.org/x/mod v0.43.0 // indirect
-	golang.org/x/sys v0.50.0 // indirect
+	golang.org/x/image v0.49.0 // indirect
+	golang.org/x/mod v0.44.0 // indirect
+	golang.org/x/sys v0.51.0 // indirect
 	google.golang.org/protobuf v1.36.12 // indirect
-	modernc.org/libc v1.82.14 // indirect
+	modernc.org/libc v1.83.2 // indirect
 	modernc.org/mathutil v1.7.1 // indirect
-	modernc.org/memory v1.13.1 // indirect
+	modernc.org/memory v1.13.2 // indirect
 	modernc.org/sqlite v1.64.0 // indirect
 )
