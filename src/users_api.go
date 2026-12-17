@@ -316,7 +316,7 @@ func (e mainEnv) userPrelogin(w http.ResponseWriter, r *http.Request, ps httprou
 	if userBson != nil {
 		userTOKEN := utils.GetUuidString(userBson["token"])
 		event.Record = userTOKEN
-		if identity == "4444" || identity == "test@securitybunker.io" {
+		if identity == "4444" || identity == "test@databunker.org" {
 			// check if it is demo account.
 			// no need to send any notifications
 			e.db.generateDemoLoginCode(userTOKEN)
