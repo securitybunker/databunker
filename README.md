@@ -148,8 +148,6 @@ const user = await db.users.findByEmail('user@example.com');
 
 ## 🏢 Who's exploring Databunker?
 
-Databunker has been forked by developers from companies including:
-
 <p align="center">
   <a href="https://www.invesco.com"><img src="images/companies/invesco.png" width="140" alt="Invesco" title="Invesco"></a>
   <a href="https://group.jumia.com"><img src="images/companies/jumia.png" width="140" alt="Jumia" title="Jumia"></a>
@@ -172,8 +170,6 @@ Databunker has been forked by developers from companies including:
   <a href="https://hicleo.com"><img src="images/companies/cleo.png" width="140" alt="Cleo" title="Cleo"></a>
   <a href="https://eccosolutions.co.uk"><img src="images/companies/ecco.png" width="140" alt="ECCO Solutions" title="ECCO Solutions"></a>
 </p>
-
-All logos are trademarks of their owners. A listing here does not imply endorsement.
 
 ## 📚 Resources
 
