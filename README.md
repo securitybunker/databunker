@@ -146,6 +146,33 @@ const user = await db.users.findByEmail('user@example.com');
 - Automated backups
 - High availability options
 
+## 🏢 Who's exploring Databunker?
+
+Databunker has been forked by developers from companies including:
+
+<p align="center">
+  <a href="https://www.invesco.com"><img src="images/companies/invesco.png" width="140" alt="Invesco" title="Invesco"></a>
+  <a href="https://group.jumia.com"><img src="images/companies/jumia.png" width="140" alt="Jumia" title="Jumia"></a>
+  <a href="https://www.anker-in.com"><img src="images/companies/anker.png" width="140" alt="Anker Innovations" title="Anker Innovations"></a>
+  <a href="https://www.genesys.com"><img src="images/companies/genesys.png" width="140" alt="Genesys" title="Genesys"></a>
+  <a href="https://www.livspace.com"><img src="images/companies/livspace.png" width="140" alt="Livspace" title="Livspace"></a>
+</p>
+
+<p align="center">
+  <a href="https://www.catalyst.net.nz"><img src="images/companies/catalyst.png" width="140" alt="Catalyst IT" title="Catalyst IT"></a>
+  <a href="https://chakray.com"><img src="images/companies/chakray.png" width="140" alt="Chakray" title="Chakray"></a>
+  <a href="https://sahaj.ai"><img src="images/companies/sahaj.png" width="140" alt="Sahaj" title="Sahaj"></a>
+  <a href="https://www.tourhero.com"><img src="images/companies/tourhero.png" width="140" alt="TourHero" title="TourHero"></a>
+  <a href="https://www.lingble.com"><img src="images/companies/lingble.png" width="140" alt="Lingble" title="Lingble"></a>
+</p>
+
+<p align="center">
+  <a href="https://everpayinc.com"><img src="images/companies/everpay.png" width="140" alt="Everpay" title="Everpay"></a>
+  <a href="https://mifos.org"><img src="images/companies/mifos.png" width="140" alt="Mifos" title="Mifos"></a>
+  <a href="https://hicleo.com"><img src="images/companies/cleo.png" width="140" alt="Cleo" title="Cleo"></a>
+  <a href="https://eccosolutions.co.uk"><img src="images/companies/ecco.png" width="140" alt="ECCO Solutions" title="ECCO Solutions"></a>
+</p>
+
 ## 📚 Resources
 
 1. GDPR compliance and Databunker introduction video https://www.youtube.com/watch?v=QESOuL3LMj0
