@@ -2,7 +2,7 @@
 
 # Databunker
 
-**Databunker is a self-hosted, GDPR compliant, Go-based tool for secure personal records tokenization and storage - PII/PHI/KYC: https://databunker.org/**
+**Databunker is a self-hosted, GDPR-compliant, Go-based tool for secure personal records tokenization and storage - PII/PHI/KYC: https://databunker.org/**
 
 <div align="center">
  <p>
@@ -23,11 +23,11 @@ Traditional database encryption solutions often provide a false sense of securit
 
 * **Encryption alone isn’t enough:** Most vendors offer only disk-block encryption, ignoring API-level encryption
 * **Vulnerable GraphQL Queries:** Unfiltered queries can expose unencrypted data to attackers
-* **SQL Injection Risks:** Attackers can retrieve plaintext data through SQL injections
+* **SQL Injection Risks:** Attackers can retrieve plaintext data through SQL injection
 
 Databunker addresses these gaps with a secure, developer-focused solution for personal data tokenization and storage.
 
-### 🛠️  DataBunker Features
+### 🛠️ Databunker Features
 
 - **Tokenization Engine**: Generates UUID tokens for safe data referencing in applications
 - **Encrypted Storage**: Secures sensitive records with advanced encryption layer
@@ -38,7 +38,7 @@ Databunker addresses these gaps with a secure, developer-focused solution for pe
 - **API-Based Access**: Integrates with your backend via a NoSQL-like API
 - **Fast Integration**: Set up secure data protection in under 10 minutes
 
-For **credit-card tokenization** or **enterprise security features** check out the <a href="https://docs.databunker.org/pro/get-started/overview">Databunker Pro</a>.
+For **credit-card tokenization** or **enterprise security features** check out <a href="https://docs.databunker.org/pro/get-started/overview">Databunker Pro</a>.
 
 
 ### ⚡ Why Databunker?
@@ -84,14 +84,14 @@ curl -s -H "X-Bunker-Token: DEMO" -X GET http://localhost:3000/v1/user/login/joh
    - Segregates sensitive data from your main database
 
 2. **Simplifies Compliance**
-   - GDPR, CCPA, HIPAA ready out of the box
+   - GDPR-, CCPA-, and HIPAA-ready out of the box
    - Built-in consent management
    - Automated data minimization
    - Full audit trail of all operations
 
 3. **Reduces Development Time**
    - Simple REST API for all operations
-   - SDK available for popular languages
+   - SDKs available for popular languages
    - Drop-in replacement for your user table
    - Built-in session management
 
@@ -132,9 +132,35 @@ const user = await db.users.findByEmail('user@example.com');
 
 - **User Profile Storage**: Secure storage for user personal data
 - **Healthcare Records**: HIPAA-compliant patient data storage
-- **Financial Services**: PCI DSS compliant customer records
+- **Financial Services**: PCI DSS-compliant customer records
 - **Identity Management**: Secure user authentication and session storage
 - **GDPR Compliance**: Built-in tools for data privacy regulations
+
+Detailed information can be found at https://databunker.org/use-cases/. For product documentation, see https://docs.databunker.org/.
+
+* [A perfect backend for a KYC system for a crypto startup](https://databunker.org/success-story/kyc-backend-for-crypto-startup/)
+* [Temporary record identities for secure data exchange](https://databunker.org/use-case/temporary-record-identity/)
+* [Audit trail and tracing customer profile changes](https://databunker.org/use-case/trace-profile-access-change/)
+* [Critical Data Segregation: Implementation Guide](https://databunker.org/use-case/critical-data-segregation/)
+* [Continuous Data Protection for PII/PHI records](https://databunker.org/use-case/continuous-data-protection/)
+* [Custom Privacy-Enhancing Technology - PET](https://databunker.org/use-case/privacy-enhancing-technology/)
+* [User rights and privacy controls](https://databunker.org/use-case/user-privacy-controls/)
+* [PII/PHI storage and tokenization](https://databunker.org/use-case/customer-profile-storage-tokenization/)
+* [Automatic log retention policy](https://databunker.org/use-case/gdpr-compliant-logging/)
+* [Privacy by Design Compliance](https://databunker.org/use-case/privacy-by-design-default/)
+* [Simplify user login backend](https://databunker.org/use-case/simplify-user-login-backend/)
+* [Consent Management Platform](https://databunker.org/use-case/consent-management-platform/)
+* [Personal Data minimization](https://databunker.org/use-case/data-minimization/)
+* [Secure session storage](https://databunker.org/use-case/secure-session-storage/)
+* [GDPR request workflow](https://databunker.org/use-case/gdpr-user-request-workflow/)
+* [DPO Management Portal](https://databunker.org/use-case/dpo-management-portal/)
+* [User privacy portal](https://databunker.org/use-case/privacy-portal-for-customers/)
+* [ISO27001 Compliance](https://databunker.org/use-case/iso27001-compliance/)
+* [HIPAA Compliance](https://databunker.org/use-case/hipaa-compliance/)
+* [GDPR Compliance](https://databunker.org/use-case/gdpr-compliance/)
+* [SOC2 Compliance](https://databunker.org/use-case/soc2-compliance/)
+* [Pseudonymization](https://databunker.org/use-case/pseudonymization-vs-anonymization/)
+* Passport.js support
 
 ## 🔧 Technical Specifications
 
@@ -175,60 +201,31 @@ Databunker has been forked by developers from companies including:
 
 ## 📚 Resources
 
-1. GDPR compliance and Databunker introduction video https://www.youtube.com/watch?v=QESOuL3LMj0
-1. https://creators.spotify.com/pod/profile/techandmain/episodes/Huawei--Microsoft-and-DataBunker--Yuli-Stremovsky-evl385
-1. https://oppetmoln.se/20220223/databunker-en-oppen-losning-for-gdpr-saker-lagring-av-kundinformation/
-1. https://www.freecodecamp.org/news/how-to-stay-gdpr-compliant-with-access-logs/
-1. https://hackernoon.com/data-leak-prevention-with-databunker-xnn33u9
-1. https://nocomplexity.com/documents/simplifyprivacy/databunker.html
-1. https://marcusolsson.dev/data-privacy-vaults-using-databunker/
-1. https://ipv6.rs/tutorial/FreeBSD_Latest/Databunker/
-1. https://selfhostedworld.com/software/databunker
-1. https://ipv6.rs/tutorial/Void_Linux/Databunker/
-1. https://news.ycombinator.com/item?id=26690279
-1. https://slashdot.org/software/p/Databunker/
-1. https://github.com/expressjs/session
-1. https://stackshare.io/databunker
-1. https://dbweekly.com/issues/348
-1. https://databunker.org/
+1. [GDPR compliance and Databunker introduction (video)](https://www.youtube.com/watch?v=QESOuL3LMj0)
+1. [Huawei, Microsoft and DataBunker, with Yuli Stremovsky (podcast)](https://creators.spotify.com/pod/profile/techandmain/episodes/Huawei--Microsoft-and-DataBunker--Yuli-Stremovsky-evl385)
+1. [Databunker, en öppen lösning för GDPR-säker lagring av kundinformation (Swedish)](https://oppetmoln.se/20220223/databunker-en-oppen-losning-for-gdpr-saker-lagring-av-kundinformation/)
+1. [How to Stay GDPR Compliant with Access Logs](https://www.freecodecamp.org/news/how-to-stay-gdpr-compliant-with-access-logs/)
+1. [Data leak prevention with Databunker (HackerNoon)](https://hackernoon.com/data-leak-prevention-with-databunker-xnn33u9)
+1. [Databunker in Simplify Digital Privacy](https://nocomplexity.com/documents/simplifyprivacy/databunker.html)
+1. [Get started with data privacy vaults using Databunker](https://marcusolsson.dev/data-privacy-vaults-using-databunker/)
+1. [Databunker on FreeBSD](https://ipv6.rs/tutorial/FreeBSD_Latest/Databunker/)
+1. [Databunker on Self-Hosted World](https://selfhostedworld.com/software/databunker)
+1. [Databunker on Void Linux](https://ipv6.rs/tutorial/Void_Linux/Databunker/)
+1. [Show HN: Databunker (Hacker News)](https://news.ycombinator.com/item?id=26690279)
+1. [Databunker on Slashdot](https://slashdot.org/software/p/Databunker/)
+1. [express-session (lists the Databunker session store)](https://github.com/expressjs/session)
+1. [Databunker on StackShare](https://stackshare.io/databunker)
+1. [DB Weekly, issue #348](https://dbweekly.com/issues/348)
+1. [Databunker website](https://databunker.org/)
 
-## 📘 GDPR: Out of the box solution for:
+## 📘 GDPR: Out-of-the-box solution for:
 
-1. [Right of access](#right-of-access)
-1. [Right to restrict processing / Consent withdrawal](#right-to-restrict-processing--consent-withdrawal)
-1. [Right to be forgotten](#right-to-be-forgotten)
-1. [Right to rectification](#right-to-rectification)
-1. [Right to data portability](#right-to-data-portability)
+1. Right of access
+1. Right to restrict processing / Consent withdrawal
+1. Right to be forgotten
+1. Right to rectification
+1. Right to data portability
 
-
-## ⚡ Databunker use cases
-
-Detailed information can be found at https://databunker.org/use-cases/
-
-* [A perfect backend for a KYC system for a crypto startup](https://databunker.org/success-story/kyc-backend-for-crypto-startup/)
-* [Temporary record identities for secure data exchange](https://databunker.org/use-case/temporary-record-identity/)
-* [Audit trail and tracing customer profile changes](https://databunker.org/use-case/trace-profile-access-change/)
-* [Critical Data Segregation: Implementation Guide](https://databunker.org/use-case/critical-data-segregation/)
-* [Continuous Data Protection for PII/PHI records](https://databunker.org/use-case/continuous-data-protection/)
-* [Custom Privacy-Enhancing Technology - PET](https://databunker.org/use-case/privacy-enhancing-technology/)
-* [User rights and privacy controls](https://databunker.org/use-case/user-privacy-controls/)
-* [PII/PHI storage and tokenization](https://databunker.org/use-case/customer-profile-storage-tokenization/)
-* [Automatic log retention policy](https://databunker.org/use-case/gdpr-compliant-logging/)
-* [Privacy by Design Compliance](https://databunker.org/use-case/privacy-by-design-default/)
-* [Simplify user login backend](https://databunker.org/use-case/simplify-user-login-backend/)
-* [Consent Management Platform](https://databunker.org/use-case/consent-management-platform/)
-* [Personal Data minimization](https://databunker.org/use-case/data-minimization/)
-* [Secure session storage](https://databunker.org/use-case/secure-session-storage/)
-* [GDPR request workflow](https://databunker.org/use-case/gdpr-user-request-workflow/)
-* [DPO Management Portal](https://databunker.org/use-case/dpo-management-portal/)
-* [User privacy portal](https://databunker.org/use-case/privacy-portal-for-customers/)
-* [ISO27001 Compliance](https://databunker.org/use-case/iso27001-compliance/)
-* [HIPAA Compliance](https://databunker.org/use-case/hipaa-compliance/)
-* [GDPR Compliance](https://databunker.org/use-case/gdpr-compliance/)
-* [SOC2 Compliance](https://databunker.org/use-case/soc2-compliance/)
-* [Pseudonymization](https://databunker.org/use-case/pseudonymization-vs-anonymization/)
-* Passport.js support
- 
 ---
 
-Help us to raise awareness. Please add a ⭐ **star** and share this project with your friends.
+Help us raise awareness. Please add a ⭐ **star** and share this project with your friends.
