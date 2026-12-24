@@ -136,7 +136,7 @@ const user = await db.users.findByEmail('user@example.com');
 - **Identity Management**: Secure user authentication and session storage
 - **GDPR Compliance**: Built-in tools for data privacy regulations
 
-Detailed information can be found at https://databunker.org/use-cases/
+Detailed information can be found at https://databunker.org/use-cases/. For product documentation, see https://docs.databunker.org/.
 
 * [A perfect backend for a KYC system for a crypto startup](https://databunker.org/success-story/kyc-backend-for-crypto-startup/)
 * [Temporary record identities for secure data exchange](https://databunker.org/use-case/temporary-record-identity/)
