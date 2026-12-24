@@ -146,7 +146,7 @@ const user = await db.users.findByEmail('user@example.com');
 - Automated backups
 - High availability options
 
-## 🏢 Who forked Databunker?
+## 🏢 Who's exploring Databunker?
 
 Databunker has been forked by developers from companies including:
 
